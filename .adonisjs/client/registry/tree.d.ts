@@ -25,4 +25,22 @@ export interface ApiDefinition {
   reset: typeof routes['reset']
   verify: typeof routes['verify']
   dashboard: typeof routes['dashboard']
+  tenancy: {
+    store: typeof routes['tenancy.store']
+    select: typeof routes['tenancy.select']
+    accept: typeof routes['tenancy.accept']
+    dashboard: typeof routes['tenancy.dashboard']
+    members: typeof routes['tenancy.members']
+    invite: typeof routes['tenancy.invite']
+    resend: typeof routes['tenancy.resend']
+    revoke: typeof routes['tenancy.revoke']
+    transfer: typeof routes['tenancy.transfer']
+    disable: typeof routes['tenancy.disable']
+  }
+  invite: {
+    form: typeof routes['invite.form']
+  }
+  team: {
+    invitations: typeof routes['team.invitations']
+  }
 }

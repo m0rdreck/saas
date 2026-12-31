@@ -28,6 +28,14 @@ export default class HttpExceptionHandler extends ExceptionHandler {
   // The default HTML renderer flashes form input, including reset tokens.
   async renderValidationErrorAsHTML(error: HttpError, ctx: HttpContext) {
     const path = ctx.route?.pattern
+    if (ctx.request.method() === 'POST' && (ctx.membership || path === '/app/tenants')) {
+      if (!ctx.request.header('X-Inertia')) return this.renderValidationErrorAsJSON(error, ctx)
+      ctx.session.flashValidationErrors(error, false)
+      ctx.response.redirect(
+        ctx.membership ? '/app/' + ctx.membership.tenantId + '/members' : '/app'
+      )
+      return
+    }
     if (
       !path ||
       ![
@@ -37,6 +45,7 @@ export default class HttpExceptionHandler extends ExceptionHandler {
         '/verify-email',
         '/forgot-password',
         '/reset-password',
+        '/invitations/accept',
       ].includes(path)
     ) {
       return super.renderValidationErrorAsHTML(error, ctx)
@@ -54,6 +63,20 @@ export default class HttpExceptionHandler extends ExceptionHandler {
    * response to the client
    */
   async handle(error: unknown, ctx: HttpContext) {
+    if (
+      error instanceof Error &&
+      'code' in error &&
+      error.code === 'E_WORKSPACE' &&
+      'status' in error
+    ) {
+      if (ctx.request.header('X-Inertia') && ctx.request.method() === 'POST') {
+        ctx.session.flash('error', error.message)
+        return ctx.response.redirect(
+          ctx.membership ? '/app/' + ctx.membership.tenantId + '/members' : '/app'
+        )
+      }
+      return ctx.response.status(Number(error.status)).send({ message: error.message })
+    }
     if (error instanceof Error && 'code' in error && error.code === 'E_BAD_CSRF_TOKEN') {
       return ctx.response.forbidden({ message: 'Session expirée ou formulaire invalide.' })
     }

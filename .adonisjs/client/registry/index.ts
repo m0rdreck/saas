@@ -104,6 +104,78 @@ const routes = {
     tokens: [[0,"app"]],
     types: placeholder as Registry['dashboard']['types'],
   },
+  'tenancy.store': {
+    methods: ["POST"],
+    pattern: '/app/tenants',
+    tokens: [[0,"app"],[0,"tenants"]],
+    types: placeholder as Registry['tenancy.store']['types'],
+  },
+  'tenancy.select': {
+    methods: ["POST"],
+    pattern: '/app/tenants/:tenantId/select',
+    tokens: [[0,"app"],[0,"tenants"],[1,"tenantId"],[0,"select"]],
+    types: placeholder as Registry['tenancy.select']['types'],
+  },
+  'invite.form': {
+    methods: ["GET","HEAD"],
+    pattern: '/invitations/accept',
+    tokens: [[0,"invitations"],[0,"accept"]],
+    types: placeholder as Registry['invite.form']['types'],
+  },
+  'tenancy.accept': {
+    methods: ["POST"],
+    pattern: '/invitations/accept',
+    tokens: [[0,"invitations"],[0,"accept"]],
+    types: placeholder as Registry['tenancy.accept']['types'],
+  },
+  'tenancy.dashboard': {
+    methods: ["GET","HEAD"],
+    pattern: '/app/:tenantId/dashboard',
+    tokens: [[0,"app"],[1,"tenantId"],[0,"dashboard"]],
+    types: placeholder as Registry['tenancy.dashboard']['types'],
+  },
+  'tenancy.members': {
+    methods: ["GET","HEAD"],
+    pattern: '/app/:tenantId/members',
+    tokens: [[0,"app"],[1,"tenantId"],[0,"members"]],
+    types: placeholder as Registry['tenancy.members']['types'],
+  },
+  'team.invitations': {
+    methods: ["GET","HEAD"],
+    pattern: '/app/:tenantId/invitations',
+    tokens: [[0,"app"],[1,"tenantId"],[0,"invitations"]],
+    types: placeholder as Registry['team.invitations']['types'],
+  },
+  'tenancy.invite': {
+    methods: ["POST"],
+    pattern: '/app/:tenantId/invitations',
+    tokens: [[0,"app"],[1,"tenantId"],[0,"invitations"]],
+    types: placeholder as Registry['tenancy.invite']['types'],
+  },
+  'tenancy.resend': {
+    methods: ["POST"],
+    pattern: '/app/:tenantId/invitations/:id/resend',
+    tokens: [[0,"app"],[1,"tenantId"],[0,"invitations"],[1,"id"],[0,"resend"]],
+    types: placeholder as Registry['tenancy.resend']['types'],
+  },
+  'tenancy.revoke': {
+    methods: ["POST"],
+    pattern: '/app/:tenantId/invitations/:id/revoke',
+    tokens: [[0,"app"],[1,"tenantId"],[0,"invitations"],[1,"id"],[0,"revoke"]],
+    types: placeholder as Registry['tenancy.revoke']['types'],
+  },
+  'tenancy.transfer': {
+    methods: ["POST"],
+    pattern: '/app/:tenantId/members/:id/transfer',
+    tokens: [[0,"app"],[1,"tenantId"],[0,"members"],[1,"id"],[0,"transfer"]],
+    types: placeholder as Registry['tenancy.transfer']['types'],
+  },
+  'tenancy.disable': {
+    methods: ["POST"],
+    pattern: '/app/:tenantId/members/:id/disable',
+    tokens: [[0,"app"],[1,"tenantId"],[0,"members"],[1,"id"],[0,"disable"]],
+    types: placeholder as Registry['tenancy.disable']['types'],
+  },
 } as const satisfies Record<string, AdonisEndpoint>
 
 export { routes }

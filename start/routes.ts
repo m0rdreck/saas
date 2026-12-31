@@ -1,3 +1,4 @@
+import { registerCoreRoutes } from './routes/core.js'
 import { middleware } from '#start/kernel'
 import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
@@ -34,7 +35,7 @@ router
     router.post('/verify-email', [controllers.Identity, 'verify']).use(limit('verify', 'token'))
     router.post('/verify-email/resend', [controllers.Identity, 'resend']).use(limit('resend'))
     router.post('/logout', [controllers.Session, 'destroy'])
-    router.on('/app').renderInertia('dashboard', {}).as('dashboard').use(middleware.verified())
     router.get('/dashboard', ({ response }) => response.redirect('/app')).use(middleware.verified())
   })
   .use(middleware.auth())
+registerCoreRoutes()

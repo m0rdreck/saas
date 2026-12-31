@@ -9,7 +9,7 @@ function takeFragment() {
 // Read before Inertia takes its initial history snapshot.
 let initialToken =
   typeof window !== 'undefined' &&
-  ['/verify-email', '/reset-password'].includes(window.location.pathname)
+  ['/verify-email', '/reset-password', '/invitations/accept'].includes(window.location.pathname)
     ? takeFragment()
     : ''
 

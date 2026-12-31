@@ -20,6 +20,18 @@ export type ScannedRoutes = {
     'identity.resend': { paramsTuple?: []; params?: {} }
     'session.destroy': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
+    'tenancy.store': { paramsTuple?: []; params?: {} }
+    'tenancy.select': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'invite.form': { paramsTuple?: []; params?: {} }
+    'tenancy.accept': { paramsTuple?: []; params?: {} }
+    'tenancy.dashboard': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'tenancy.members': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'team.invitations': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'tenancy.invite': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'tenancy.resend': { paramsTuple: [ParamValue,ParamValue]; params: {'tenantId': ParamValue,'id': ParamValue} }
+    'tenancy.revoke': { paramsTuple: [ParamValue,ParamValue]; params: {'tenantId': ParamValue,'id': ParamValue} }
+    'tenancy.transfer': { paramsTuple: [ParamValue,ParamValue]; params: {'tenantId': ParamValue,'id': ParamValue} }
+    'tenancy.disable': { paramsTuple: [ParamValue,ParamValue]; params: {'tenantId': ParamValue,'id': ParamValue} }
   }
   GET: {
     'home': { paramsTuple?: []; params?: {} }
@@ -30,6 +42,10 @@ export type ScannedRoutes = {
     'reset': { paramsTuple?: []; params?: {} }
     'verify': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
+    'invite.form': { paramsTuple?: []; params?: {} }
+    'tenancy.dashboard': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'tenancy.members': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'team.invitations': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
   }
   HEAD: {
     'home': { paramsTuple?: []; params?: {} }
@@ -40,6 +56,10 @@ export type ScannedRoutes = {
     'reset': { paramsTuple?: []; params?: {} }
     'verify': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
+    'invite.form': { paramsTuple?: []; params?: {} }
+    'tenancy.dashboard': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'tenancy.members': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'team.invitations': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
   }
   POST: {
     'new_account.store': { paramsTuple?: []; params?: {} }
@@ -50,6 +70,14 @@ export type ScannedRoutes = {
     'identity.verify': { paramsTuple?: []; params?: {} }
     'identity.resend': { paramsTuple?: []; params?: {} }
     'session.destroy': { paramsTuple?: []; params?: {} }
+    'tenancy.store': { paramsTuple?: []; params?: {} }
+    'tenancy.select': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'tenancy.accept': { paramsTuple?: []; params?: {} }
+    'tenancy.invite': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'tenancy.resend': { paramsTuple: [ParamValue,ParamValue]; params: {'tenantId': ParamValue,'id': ParamValue} }
+    'tenancy.revoke': { paramsTuple: [ParamValue,ParamValue]; params: {'tenantId': ParamValue,'id': ParamValue} }
+    'tenancy.transfer': { paramsTuple: [ParamValue,ParamValue]; params: {'tenantId': ParamValue,'id': ParamValue} }
+    'tenancy.disable': { paramsTuple: [ParamValue,ParamValue]; params: {'tenantId': ParamValue,'id': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {

@@ -1,25 +1,41 @@
 import Page from '~/components/page'
-import { LayoutGrid } from 'lucide-react'
 import AppLayout from '~/layouts/app'
+import { Form } from '@adonisjs/inertia/react'
 
-export default function Dashboard() {
+type Space = { id: string; name: string; role: string; last: boolean }
+export default function Dashboard({ spaces }: { spaces: Space[] }) {
   return (
-    <Page title="Dashboard" hideTitle>
-      <div className="empty">
-        <div className="empty__mark">
-          <LayoutGrid size={22} />
-        </div>
-        <h1>Your dashboard is ready</h1>
-        <p>
-          It&apos;s empty on purpose. A clean starting point with nothing to undo. Add your first
-          route and component to begin.
-        </p>
-        <p className="mono" style={{ fontSize: 12.5, color: 'var(--subtle)', marginTop: 4 }}>
-          Start in <span className="kbd">inertia/pages/dashboard.tsx</span>
-        </p>
+    <Page
+      title="Mes organisations"
+      description="Choisissez votre espace de travail ou créez une organisation."
+    >
+      <div className="auth__form">
+        {spaces.map((space) => (
+          <Form key={space.id} route="tenancy.select" routeParams={{ tenantId: space.id }}>
+            <button className="btn btn--secondary">
+              {space.name} · {space.role === 'owner' ? 'Propriétaire' : 'Technicien'}
+              {space.last ? ' · Dernier espace' : ''}
+            </button>
+          </Form>
+        ))}
+        <Form route="tenancy.store">
+          {({ errors, processing }) => (
+            <div className="auth__form">
+              <label className="field">
+                Nom de la nouvelle organisation
+                <input className="field__input" name="name" required maxLength={120} />
+              </label>
+              <span role="alert" className="field__error">
+                {errors.name}
+              </span>
+              <button className="btn btn--primary" disabled={processing}>
+                Créer mon organisation
+              </button>
+            </div>
+          )}
+        </Form>
       </div>
     </Page>
   )
 }
-
 Dashboard.layout = [AppLayout]

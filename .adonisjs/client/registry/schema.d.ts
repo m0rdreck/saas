@@ -211,9 +211,165 @@ export interface Registry {
       paramsTuple: []
       params: {}
       query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['index']>>>
+    }
+  }
+  'tenancy.store': {
+    methods: ["POST"]
+    pattern: '/app/tenants'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/tenancy').create)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/tenancy').create)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'tenancy.select': {
+    methods: ["POST"]
+    pattern: '/app/tenants/:tenantId/select'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['select']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['select']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['select']>>>
+    }
+  }
+  'invite.form': {
+    methods: ["GET","HEAD"]
+    pattern: '/invitations/accept'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
       response: unknown
       errorResponse: unknown
       rawResponse: ExtractRawResponse<unknown>
+    }
+  }
+  'tenancy.accept': {
+    methods: ["POST"]
+    pattern: '/invitations/accept'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/tenancy').accept)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/tenancy').accept)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['accept']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['accept']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['accept']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'tenancy.dashboard': {
+    methods: ["GET","HEAD"]
+    pattern: '/app/:tenantId/dashboard'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['dashboard']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['dashboard']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['dashboard']>>>
+    }
+  }
+  'tenancy.members': {
+    methods: ["GET","HEAD"]
+    pattern: '/app/:tenantId/members'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['members']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['members']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['members']>>>
+    }
+  }
+  'team.invitations': {
+    methods: ["GET","HEAD"]
+    pattern: '/app/:tenantId/invitations'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['members']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['members']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['members']>>>
+    }
+  }
+  'tenancy.invite': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/invitations'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/tenancy').invite)>>
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/tenancy').invite)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['invite']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['invite']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['invite']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'tenancy.resend': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/invitations/:id/resend'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['resend']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['resend']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['resend']>>>
+    }
+  }
+  'tenancy.revoke': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/invitations/:id/revoke'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['revoke']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['revoke']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['revoke']>>>
+    }
+  }
+  'tenancy.transfer': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/members/:id/transfer'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/tenancy').transfer)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/tenancy').transfer)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['transfer']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['transfer']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['transfer']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'tenancy.disable': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/members/:id/disable'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['disable']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['disable']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['disable']>>>
     }
   }
 }

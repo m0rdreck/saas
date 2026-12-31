@@ -4,6 +4,14 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ## [Non publié]
 
+### 2026-12-31 — T03 · Organisations et équipe (US03–05)
+
+- Création transactionnelle de l’organisation, du propriétaire, de l’essai et de l’audit. La dernière sélection est mémorisée en session, les droits sont relus sur la route.
+- Invitations nominatives de techniciens, lien individuel valable 48 h et réservation de place sous verrou PostgreSQL. Un renvoi remplace le secret. En cas d’échec SMTP, le propriétaire peut renvoyer ou révoquer.
+- Désactivation immédiate et transfert de propriété après vérification du mot de passe. Historique des adhésions conservé. La réaffectation des interventions relèvera de T08.
+- Bouncer 4.0.1 (MIT, compatible AdonisJS 7), migration réversible et tests de concurrence. Parcours Chromium avec deux sessions isolées et courriels fictifs.
+
+
 ### 2026-12-31 — T02 · Identité (US01–02, NEG-01/02)
 
 - Inscription avec email normalisé, contrôle des doublons en base et vérification avant accès à `/app`. Le lien de confirmation est lié au compte connecté et expire après 24 h. Le renvoi invalide le lien précédent.

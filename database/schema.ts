@@ -7,6 +7,29 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class AuditEventSchema extends BaseModel {
+  static $columns = ['action', 'actorMembershipId', 'createdAt', 'id', 'outcome', 'requestId', 'resourceId', 'resourceType', 'tenantId'] as const
+  $columns = AuditEventSchema.$columns
+  @column()
+  declare action: string
+  @column()
+  declare actorMembershipId: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare outcome: string
+  @column()
+  declare requestId: string
+  @column()
+  declare resourceId: string
+  @column()
+  declare resourceType: string
+  @column()
+  declare tenantId: string
+}
+
 export class AuthTokenSchema extends BaseModel {
   static $columns = ['expiresAt', 'id', 'purpose', 'tokenHash', 'usedAt', 'userId'] as const
   $columns = AuthTokenSchema.$columns
@@ -20,6 +43,50 @@ export class AuthTokenSchema extends BaseModel {
   declare tokenHash: string
   @column.dateTime()
   declare usedAt: DateTime | null
+  @column()
+  declare userId: string
+}
+
+export class InvitationSchema extends BaseModel {
+  static $columns = ['createdAt', 'emailNormalized', 'expiresAt', 'id', 'invitedByMembershipId', 'role', 'status', 'tenantId', 'tokenHash', 'usedAt'] as const
+  $columns = InvitationSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare emailNormalized: string
+  @column.dateTime()
+  declare expiresAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare invitedByMembershipId: string
+  @column()
+  declare role: string
+  @column()
+  declare status: string
+  @column()
+  declare tenantId: string
+  @column()
+  declare tokenHash: string
+  @column.dateTime()
+  declare usedAt: DateTime | null
+}
+
+export class MembershipSchema extends BaseModel {
+  static $columns = ['disabledAt', 'id', 'joinedAt', 'role', 'status', 'tenantId', 'userId'] as const
+  $columns = MembershipSchema.$columns
+  @column.dateTime()
+  declare disabledAt: DateTime | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column.dateTime()
+  declare joinedAt: DateTime
+  @column()
+  declare role: string
+  @column()
+  declare status: string
+  @column()
+  declare tenantId: string
   @column()
   declare userId: string
 }
@@ -110,6 +177,40 @@ export class SessionSchema extends BaseModel {
   declare id: string
   @column()
   declare userId: string | null
+}
+
+export class SubscriptionSchema extends BaseModel {
+  static $columns = ['id', 'planKey', 'state', 'tenantId', 'trialEnd', 'version'] as const
+  $columns = SubscriptionSchema.$columns
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare planKey: string
+  @column()
+  declare state: string
+  @column()
+  declare tenantId: string
+  @column.dateTime()
+  declare trialEnd: DateTime | null
+  @column()
+  declare version: number
+}
+
+export class TenantSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'name', 'status', 'timezone', 'updatedAt'] as const
+  $columns = TenantSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare name: string
+  @column()
+  declare status: string
+  @column()
+  declare timezone: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
 }
 
 export class UserSchema extends BaseModel {

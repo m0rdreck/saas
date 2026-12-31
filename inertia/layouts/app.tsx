@@ -16,7 +16,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <ThemeToggle />
             <Form route="session.destroy">
               <button type="submit" className="btn btn--secondary btn--sm">
-                <LogOut size={15} /> Log out
+                <LogOut size={15} /> Déconnexion
               </button>
             </Form>
           </div>
@@ -31,7 +31,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           */}
           <NavLink route="dashboard" className="subnav__item">
             <House size={14} />
-            Dashboard
+            Mes organisations
           </NavLink>
         </div>
       </nav>

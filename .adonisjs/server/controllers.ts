@@ -7,4 +7,5 @@ export const controllers = {
   Identity: () => import('#controllers/identity_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
   Session: () => import('#controllers/session_controller'),
+  Tenancy: () => import('#controllers/tenancy_controller'),
 }
