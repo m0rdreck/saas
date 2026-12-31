@@ -19,4 +19,19 @@ Le traitement asynchrone (PDF, emails, webhooks Stripe, cleanup, purge) exige id
 
 ## Vérification T01 du 31 décembre 2026
 
-Les trois passages du [banc PostgreSQL](../../spike/t01/README.md) confirment la reprise du worker après SIGKILL avant et après effet, les tentatives bornées et le refus hors tenant dans le handler de test. Conserver @adonisjs/queue 0.8.0 en version exacte. Le verrou du spike est isolé du starter. L’intégration du port Jobs et du relais transactionnel reste à vérifier dans l’application.
+Les trois passages du [banc PostgreSQL](../../spike/t01/README.md) confirment la reprise du worker après SIGKILL avant et après effet, les tentatives bornées et le refus hors tenant dans le handler de test. Conserver @adonisjs/queue 0.8.0 en version exacte. Le verrou du spike est isolé du starter.
+
+## Intégration au starter
+
+Le starter épingle également la version 0.8.0. Le seul pilote accepté est
+`database` (valeur par défaut de `QUEUE_DRIVER`). Après `node ace migration:run`,
+lancer `node ace queue:work` dans un processus séparé. La migration Lucid
+emploie le service de schéma du paquet pour créer les tables de jobs et de
+planification. Les trois nouvelles tentatives par défaut utilisent un délai
+exponentiel. Ne jamais annuler cette migration sur une file contenant des jobs
+à conserver.
+
+Sur la base de test, `npm test` démarre le worker Ace sur une file unique et
+vérifie un succès et un échec définitif. Le job de contrôle est chargé uniquement
+en environnement de test. L'outbox et le port Jobs seront raccordés aux flux
+métier lors de T13, après mise en place des tenants.

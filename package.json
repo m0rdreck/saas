@@ -69,6 +69,7 @@
     "@adonisjs/http-server": "^9.4.4",
     "@adonisjs/inertia": "^5.0.6",
     "@adonisjs/lucid": "^22.7.0",
+    "@adonisjs/queue": "0.8.0",
     "@adonisjs/session": "^8.4.0",
     "@adonisjs/shield": "^9.0.1",
     "@adonisjs/static": "^2.0.2",

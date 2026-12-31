@@ -8,4 +8,5 @@
 /// <reference path="../../config/hash.ts" />
 /// <reference path="../../config/logger.ts" />
 /// <reference path="../../config/product.ts" />
+/// <reference path="../../config/queue.ts" />
 /// <reference path="../../config/saas.ts" />
