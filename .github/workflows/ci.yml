@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: sav_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d sav_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+
+    env:
+      NODE_ENV: test
+      TZ: UTC
+      PORT: 3333
+      HOST: localhost
+      LOG_LEVEL: info
+      APP_URL: http://localhost:3333
+      SESSION_DRIVER: memory
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: app
+      DB_PASSWORD: app
+      DB_DATABASE: sav_test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install (deterministic)
+        run: npm ci
+
+      - name: Generate APP_KEY
+        run: echo "APP_KEY=$(node ace generate:key --show)" >> "$GITHUB_ENV"
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Migrate (fresh database)
+        run: node ace migration:run --force
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: node ace build

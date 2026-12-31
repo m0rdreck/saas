@@ -1,0 +1,31 @@
+# Environnement de développement local.
+# Démarrer : docker compose -f ops/compose.yml up -d
+# Postgres expose sav_dev (défaut) et sav_test (via init SQL).
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: sav_dev
+    ports:
+      # Hôte 5433 (5432 occupé par un autre projet) → conteneur 5432
+      - '5433:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro,Z
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U app -d sav_dev']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Capture des emails transactionnels en dev (SMTP 1025, UI http://localhost:8025)
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+
+volumes:
+  pgdata:
