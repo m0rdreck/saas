@@ -9,7 +9,12 @@ import User from '#models/user'
 class Browser {
   cookies = new Map<string, string>()
   version = ''
-  async visit(path: string, data?: Record<string, unknown>, csrf = true) {
+  async visit(
+    path: string,
+    data?: Record<string, unknown>,
+    csrf = true,
+    headers: Record<string, string> = {}
+  ) {
     const address = server.getNodeServer()?.address()
     if (!address || typeof address === 'string') throw new Error('Missing test server')
     const host = address.family === 'IPv6' ? '[::1]' : '127.0.0.1'
@@ -27,6 +32,7 @@ class Browser {
           'cookie': Array.from(this.cookies, ([k, v]) => k + '=' + v).join('; '),
           ...(data && csrf ? { 'x-xsrf-token': this.cookies.get('XSRF-TOKEN') ?? '' } : {}),
           ...(!data ? { 'x-inertia': 'true', 'x-inertia-version': this.version } : {}),
+          ...headers,
         },
         body: data ? JSON.stringify(data) : undefined,
       })
@@ -114,6 +120,7 @@ test.group('T02 identity', (group) => {
     assert.equal(replayConfirm.status, 422)
     const home = await browser.visit('/app')
     assert.equal(home.status, 200)
+    assert.isTrue(JSON.parse(home.body).encryptHistory)
     assert.notInclude(home.body, user.password)
     assert.include(home.headers.get('cache-control')!, 'no-store')
   })
@@ -203,6 +210,8 @@ test.group('T02 identity', (group) => {
     assert.equal(logoutNoCsrf.status, 403)
     const loggedOut = await b.visit('/logout', {})
     assert.equal(loggedOut.location, '/login')
+    const loginPage = await b.visit('/login')
+    assert.isTrue(JSON.parse(loginPage.body).clearHistory)
     const replayedAfterLogout = await replay.visit('/app')
     assert.notEqual(replayedAfterLogout.status, 200)
   })
@@ -228,5 +237,63 @@ test.group('T02 identity', (group) => {
     for (let i = 0; i < 7; i++) await b.visit('/login', { email: address, password })
     const limited = await b.visit('/login', { email: address, password })
     assert.equal(limited.status, 429)
+  })
+
+  test('NEG-02 HTML validation never stores recovery secrets or redirects off site', async ({
+    assert,
+  }) => {
+    const browser = new Browser()
+    await browser.visit('/reset-password')
+    const token = randomUUID().replaceAll('-', '') + 'invalid'
+    const passwordConfirmation = randomUUID()
+    const result = await browser.visit(
+      '/reset-password',
+      { token, password, passwordConfirmation },
+      true,
+      {
+        accept: 'text/html',
+        referer: 'https://example.test/foreign',
+      }
+    )
+    const anonymous = await browser.visit('/verify-email', { token }, true, { accept: 'text/html' })
+    assert.equal(anonymous.location, '/login')
+    const stored = await db
+      .from('sessions')
+      .whereLike('data', '%' + token + '%')
+      .orWhereLike('data', '%' + passwordConfirmation + '%')
+    assert.lengthOf(stored, 0)
+    assert.equal(result.status, 422)
+    assert.isNull(result.location)
+    const inertia = await browser.visit(
+      '/reset-password',
+      { token, password, passwordConfirmation },
+      true,
+      {
+        'accept': 'text/html',
+        'x-inertia': 'true',
+        'referer': 'https://example.test/foreign',
+      }
+    )
+    assert.equal(inertia.location, '/reset-password')
+    const page = await browser.visit('/reset-password')
+    assert.isString(JSON.parse(page.body).props.errors.token)
+    assert.notInclude(page.body, passwordConfirmation)
+  })
+
+  test('NEG-01/02 missing CSRF and recovery bursts cannot send mail', async ({ assert }) => {
+    const fake = mail.fake()
+    const browser = new Browser()
+    await browser.visit('/login')
+    for (const route of ['/login', '/forgot-password', '/reset-password', '/verify-email']) {
+      const result = await browser.visit(route, {}, false)
+      assert.equal(result.status, 403)
+    }
+    for (let i = 0; i < 10; i++) {
+      const result = await browser.visit('/forgot-password', { email: email() })
+      assert.equal(result.status, 302)
+    }
+    const blocked = await browser.visit('/forgot-password', { email: email() })
+    assert.equal(blocked.status, 429)
+    assert.lengthOf(fake.messages.sent(), 0)
   })
 })

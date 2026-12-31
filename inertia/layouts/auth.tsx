@@ -18,24 +18,13 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             <ThemeToggle />
           </div>
 
-          <p className="auth__quote">
-            Auth, kept intentionally minimal so you can build it your way.
-          </p>
-
+          <p className="auth__quote">Votre accès personnel à votre espace de travail.</p>
           <div>
-            <div className="pitch__t">Looking for production-ready auth?</div>
+            <div className="pitch__t">Vous attendez un email ?</div>
             <p className="pitch__p">
-              Check out Feature packs, production-ready full-stack components from the creator of
-              AdonisJS.
+              Vérifiez vos courriers indésirables. Si vous avez demandé plusieurs liens, utilisez le
+              plus récent.
             </p>
-            <a
-              className="il pitch__a"
-              href="https://plus.adonisjs.com/feature-packs"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Explore Feature packs →
-            </a>
           </div>
         </aside>
       </div>

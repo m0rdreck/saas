@@ -7,10 +7,11 @@ export async function signIn({ auth, session, response }: HttpContext, user: Use
   return response.redirect(user.verifiedAt ? '/app' : '/verify-email')
 }
 
-export async function signOut({ auth, session, response }: HttpContext) {
+export async function signOut({ auth, session, response, inertia }: HttpContext) {
   await auth.use('web').logout()
   session.clear()
   session.regenerate()
+  inertia.clearHistory()
   response.header('Clear-Site-Data', '"cache", "storage"')
   return response.redirect('/login')
 }

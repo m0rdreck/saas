@@ -4,8 +4,8 @@ import { Form, Link } from '@adonisjs/inertia/react'
 export default function Login() {
   return (
     <>
-      <h1 className="auth__title">Welcome back</h1>
-      <p className="auth__sub">Sign in to continue building.</p>
+      <h1 className="auth__title">Connexion</h1>
+      <p className="auth__sub">Connectez-vous avec votre adresse email.</p>
 
       <Form route="session.store">
         {({ errors, processing }) => (
@@ -18,6 +18,8 @@ export default function Login() {
                 id="email"
                 name="email"
                 type="email"
+                required
+                maxLength={254}
                 className="field__input"
                 autoComplete="username"
                 placeholder="you@example.com"
@@ -28,12 +30,14 @@ export default function Login() {
 
             <div className="field">
               <label className="field__label" htmlFor="password">
-                Password
+                Mot de passe
               </label>
               <input
                 id="password"
                 name="password"
                 type="password"
+                required
+                maxLength={128}
                 className="field__input"
                 autoComplete="current-password"
                 placeholder="••••••••"
@@ -48,7 +52,7 @@ export default function Login() {
               disabled={processing}
               style={{ marginTop: 4 }}
             >
-              {processing ? 'One moment…' : 'Sign in'}
+              {processing ? 'Veuillez patienter…' : 'Se connecter'}
             </button>
           </div>
         )}
@@ -58,9 +62,9 @@ export default function Login() {
         Mot de passe oublié ?
       </Link>
       <p className="auth__foot">
-        New here?{' '}
+        Première visite ?{' '}
         <Link route="new_account.create" className="il">
-          Create an account
+          Créer un compte
         </Link>
       </p>
     </>

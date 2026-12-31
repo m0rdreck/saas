@@ -58,6 +58,9 @@ jobs:
       - name: Migrate (fresh database)
         run: node ace migration:run --force
 
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps --only-shell chromium
+
       - name: Test
         run: npm test
 

@@ -4,22 +4,18 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ## [Non publié]
 
-### 2026-12-31 — T02 : identité (US01–02, NEG-01/02)
+### 2026-12-31 — T02 · Identité (US01–02, NEG-01/02)
 
-**Fait**
-- Inscription + vérification email : `new_account_controller.ts`, `identity_controller.ts` (resend/verify), migration `auth_tokens` (jeton hashé SHA-256, usage unique, TTL, `onConflict user_id+purpose`), `app/core/identity/tokens.ts` (émission/consommation transactionnelles `forUpdate`, idempotentes). Secret jamais sérialisé, email normalisé (trim + lowercase), non-divulgation de l'existence d'un compte.
-- Connexion / déconnexion / reset : `session_controller.ts`, `app/core/identity/session.ts` (rotation de session au login, `identityVersion` lié à `user.sessionVersion`, `Clear-Site-Data` au logout) ; reset neutre à usage unique qui révoque les sessions antérieures (`sessionVersion++`).
-- Gating d'accès : `identity_middleware.ts` (rate-limit par IP + rejet des champs non autorisés → 422), `verified_middleware.ts` (403 JSON / redirect tant que l'email n'est pas vérifié) ; routes groupées guest / auth / verified dans `start/routes.ts`.
-- Pages Inertia : `auth/forgot|reset|verify.tsx`, hook `use_link_token` (token lu depuis le fragment d'URL, jamais envoyé au serveur ni conservé dans l'historique).
-- Config : `config/limiter.ts`, `config/mail.ts` ; sessions stockées en base (`sessions`).
-- Tests : `tests/functional/core/identity.spec.ts` — 5 tests (US01, US02, NEG-01, NEG-02) sur vraie PostgreSQL ; helper calqué sur le client Inertia réel (réconciliation `X-Inertia-Version` sur 409).
+- Inscription avec email normalisé, contrôle des doublons en base et vérification avant accès à `/app`. Le lien de confirmation est lié au compte connecté et expire après 24 h. Le renvoi invalide le lien précédent.
+- Récupération du mot de passe avec réponse neutre et lien valable 30 minutes. Seule l’empreinte du jeton est conservée en base. Le navigateur lit le fragment avant l’historique Inertia et transmet le jeton dans le corps du POST protégé par CSRF. Les erreurs de saisie ne recopient pas le formulaire en session.
+- Sessions PostgreSQL, rotation à la connexion, invalidation après reset, historique Inertia chiffré et effacé à la déconnexion. Limite de 10 requêtes par minute par IP et par action sensible. Les contrôles métier sur les organisations relèvent de T03 et T04.
+- Migration des utilisateurs vers UUIDv7 avec conservation des identifiants numériques pour le retour arrière. En cas de collision après normalisation des emails, la transaction s’arrête avant conversion. Le retour arrière préserve les comptes et les adresses normalisées, mais supprime les sessions et jetons de T02.
+- Adonis Mail 10.4.1 et Limiter 3.1.0, paquets officiels MIT compatibles AdonisJS 7, versions figées pour SMTP et la limitation PostgreSQL. Mailpit en local, TLS obligatoire en production. Configurer `APP_URL` avec l’origine HTTPS publique avant toute utilisation réelle.
 
-**Vérifications exécutées** (base `sav_test`, 2026-12-31)
-- `lint` ✅ · `typecheck` ✅ · `migration:fresh` ✅ · `test` 5/5 ✅ · `build` ✅
+**Vérifications locales**
 
-**Décisions / notes**
-- La matrice de traçabilité reste une référence documentaire (aucun statut « testé » n'y est inscrit, par sa propre politique) ; l'avancement d'implémentation est consigné ici.
-- Reprise : correctifs qualité uniquement (lint prettier + `no-await-expression-member` + `set-state-in-effect`), aucun test / validation / policy désactivé.
+- Node 24, PostgreSQL 17 isolé, `npm run lint`, `npm run typecheck`, `npm run build` et `npm test` réussis. 15 tests dont 7 sur les liens, 6 HTTP, 1 parcours Chromium et 1 test du worker T01. Installer le navigateur avec `npx playwright install --only-shell chromium` avant le premier lancement.
+- Migration et retour arrière vérifiés avec des comptes fictifs existants et une collision d’emails. Vérification du build minifié dans Chromium avec contrôle du cookie Secure, HttpOnly et SameSite=Lax. Emails capturés par le transport de test. La délivrabilité SMTP réelle reste à vérifier en staging.
 
 ### 2026-12-31 — T01 : scaffold du socle
 

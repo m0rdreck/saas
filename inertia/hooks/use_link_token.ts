@@ -1,11 +1,29 @@
 import { useEffect, useState } from 'react'
 
+function takeFragment() {
+  const token = window.location.hash.slice(1)
+  if (token) window.history.replaceState(window.history.state, '', window.location.pathname)
+  return token
+}
+
+// Read before Inertia takes its initial history snapshot.
+let initialToken =
+  typeof window !== 'undefined' &&
+  ['/verify-email', '/reset-password'].includes(window.location.pathname)
+    ? takeFragment()
+    : ''
+
 export function useLinkToken() {
-  // Read the one-time token from the URL fragment once, at mount. The fragment
-  // never reaches the server, so this is the only place it is captured.
-  const [token] = useState(() => window.location.hash.slice(1))
+  const [token, setToken] = useState(initialToken)
   useEffect(() => {
-    if (token) window.history.replaceState(window.history.state, '', window.location.pathname)
-  }, [token])
+    initialToken = ''
+    // Following an email link in the waiting tab changes only the fragment.
+    function readLink() {
+      const fragment = takeFragment()
+      if (fragment) setToken(fragment)
+    }
+    window.addEventListener('hashchange', readLink)
+    return () => window.removeEventListener('hashchange', readLink)
+  }, [])
   return token
 }

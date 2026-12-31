@@ -1,6 +1,6 @@
 import app from '@adonisjs/core/services/app'
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
-import type { StatusPageRange, StatusPageRenderer } from '@adonisjs/core/types/http'
+import type { HttpError, StatusPageRange, StatusPageRenderer } from '@adonisjs/core/types/http'
 
 export default class HttpExceptionHandler extends ExceptionHandler {
   /**
@@ -25,6 +25,30 @@ export default class HttpExceptionHandler extends ExceptionHandler {
     '500..599': (_, { inertia }) => inertia.render('errors/server_error', {}),
   }
 
+  // The default HTML renderer flashes form input, including reset tokens.
+  async renderValidationErrorAsHTML(error: HttpError, ctx: HttpContext) {
+    const path = ctx.route?.pattern
+    if (
+      !path ||
+      ![
+        '/login',
+        '/register',
+        '/signup',
+        '/verify-email',
+        '/forgot-password',
+        '/reset-password',
+      ].includes(path)
+    ) {
+      return super.renderValidationErrorAsHTML(error, ctx)
+    }
+    if (!ctx.request.header('X-Inertia')) {
+      ctx.response.unprocessableEntity({ message: 'Formulaire invalide.' })
+      return
+    }
+    ctx.session.flashValidationErrors(error, false)
+    ctx.response.redirect(path)
+  }
+
   /**
    * The method is used for handling errors and returning
    * response to the client
@@ -32,6 +56,17 @@ export default class HttpExceptionHandler extends ExceptionHandler {
   async handle(error: unknown, ctx: HttpContext) {
     if (error instanceof Error && 'code' in error && error.code === 'E_BAD_CSRF_TOKEN') {
       return ctx.response.forbidden({ message: 'Session expirée ou formulaire invalide.' })
+    }
+    // The session guard would otherwise flash the entire unauthenticated POST.
+    if (
+      error instanceof Error &&
+      'code' in error &&
+      error.code === 'E_UNAUTHORIZED_ACCESS' &&
+      ctx.request.method() === 'POST'
+    ) {
+      if (ctx.request.accepts(['html', 'json']) === 'json')
+        return ctx.response.unauthorized({ message: 'Connexion requise.' })
+      return ctx.response.redirect('/login')
     }
     return super.handle(error, ctx)
   }
