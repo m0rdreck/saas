@@ -1,7 +1,7 @@
 # ADR-0003 — File d'attente expérimentale + repli outbox PostgreSQL
 
 - Date : 2026-12-31
-- Statut : accepté (spike à exécuter en T01)
+- Statut : accepté (spike T01 favorable sur banc isolé)
 - Réf. : cahier §6.1 / §12.2 ; architecture D08, SVC-06
 
 ## Contexte
@@ -16,3 +16,7 @@ Le traitement asynchrone (PDF, emails, webhooks Stripe, cleanup, purge) exige id
 ## Conséquences
 - Le worker reste remplaçable sans toucher au métier.
 - Pas de promesse exactly-once (SMTP) : statut « envoyé par le service », jamais « reçu ».
+
+## Vérification T01 du 31 décembre 2026
+
+Les trois passages du [banc PostgreSQL](../../spike/t01/README.md) confirment la reprise du worker après SIGKILL avant et après effet, les tentatives bornées et le refus hors tenant dans le handler de test. Conserver @adonisjs/queue 0.8.0 en version exacte. Le verrou du spike est isolé du starter. L’intégration du port Jobs et du relais transactionnel reste à vérifier dans l’application.

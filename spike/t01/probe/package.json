@@ -1,0 +1,12 @@
+{
+  "name": "t01-probe",
+  "private": true,
+  "dependencies": {
+    "@adonisjs/core": "7.7.3",
+    "@adonisjs/lucid": "22.7.0",
+    "@adonisjs/queue": "0.8.0",
+    "@boringnode/queue": "0.10.1",
+    "pg": "8.23.1",
+    "pino": "10.4.0"
+  }
+}
