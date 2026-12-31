@@ -16,15 +16,27 @@ const routes = {
   },
   'new_account.create': {
     methods: ["GET","HEAD"],
-    pattern: '/signup',
-    tokens: [[0,"signup"]],
+    pattern: '/register',
+    tokens: [[0,"register"]],
     types: placeholder as Registry['new_account.create']['types'],
   },
   'new_account.store': {
     methods: ["POST"],
+    pattern: '/register',
+    tokens: [[0,"register"]],
+    types: placeholder as Registry['new_account.store']['types'],
+  },
+  'signup': {
+    methods: ["GET","HEAD"],
     pattern: '/signup',
     tokens: [[0,"signup"]],
-    types: placeholder as Registry['new_account.store']['types'],
+    types: placeholder as Registry['signup']['types'],
+  },
+  'signup.store': {
+    methods: ["POST"],
+    pattern: '/signup',
+    tokens: [[0,"signup"]],
+    types: placeholder as Registry['signup.store']['types'],
   },
   'session.create': {
     methods: ["GET","HEAD"],
@@ -38,17 +50,59 @@ const routes = {
     tokens: [[0,"login"]],
     types: placeholder as Registry['session.store']['types'],
   },
-  'dashboard': {
+  'forgot': {
     methods: ["GET","HEAD"],
-    pattern: '/dashboard',
-    tokens: [[0,"dashboard"]],
-    types: placeholder as Registry['dashboard']['types'],
+    pattern: '/forgot-password',
+    tokens: [[0,"forgot-password"]],
+    types: placeholder as Registry['forgot']['types'],
+  },
+  'identity.forgot': {
+    methods: ["POST"],
+    pattern: '/forgot-password',
+    tokens: [[0,"forgot-password"]],
+    types: placeholder as Registry['identity.forgot']['types'],
+  },
+  'reset': {
+    methods: ["GET","HEAD"],
+    pattern: '/reset-password',
+    tokens: [[0,"reset-password"]],
+    types: placeholder as Registry['reset']['types'],
+  },
+  'identity.reset': {
+    methods: ["POST"],
+    pattern: '/reset-password',
+    tokens: [[0,"reset-password"]],
+    types: placeholder as Registry['identity.reset']['types'],
+  },
+  'verify': {
+    methods: ["GET","HEAD"],
+    pattern: '/verify-email',
+    tokens: [[0,"verify-email"]],
+    types: placeholder as Registry['verify']['types'],
+  },
+  'identity.verify': {
+    methods: ["POST"],
+    pattern: '/verify-email',
+    tokens: [[0,"verify-email"]],
+    types: placeholder as Registry['identity.verify']['types'],
+  },
+  'identity.resend': {
+    methods: ["POST"],
+    pattern: '/verify-email/resend',
+    tokens: [[0,"verify-email"],[0,"resend"]],
+    types: placeholder as Registry['identity.resend']['types'],
   },
   'session.destroy': {
     methods: ["POST"],
     pattern: '/logout',
     tokens: [[0,"logout"]],
     types: placeholder as Registry['session.destroy']['types'],
+  },
+  'dashboard': {
+    methods: ["GET","HEAD"],
+    pattern: '/app',
+    tokens: [[0,"app"]],
+    types: placeholder as Registry['dashboard']['types'],
   },
 } as const satisfies Record<string, AdonisEndpoint>
 

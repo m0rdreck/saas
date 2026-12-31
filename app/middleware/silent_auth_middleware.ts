@@ -1,3 +1,4 @@
+import { signOut } from '../core/identity/session.js'
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
 
@@ -10,6 +11,11 @@ import type { NextFn } from '@adonisjs/core/types/http'
 export default class SilentAuthMiddleware {
   async handle(ctx: HttpContext, next: NextFn) {
     await ctx.auth.check()
+    ctx.response.header('Cache-Control', 'private, no-store')
+    const user = ctx.auth.user
+    if (user && (user.disabledAt || ctx.session.get('identityVersion') !== user.sessionVersion)) {
+      return signOut(ctx)
+    }
 
     return next()
   }

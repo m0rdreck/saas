@@ -1,30 +1,22 @@
 import vine from '@vinejs/vine'
 
-/**
- * Shared rules for email and password.
- */
-const email = () => vine.string().email().maxLength(254)
-const password = () => vine.string().minLength(8).maxLength(32)
-
-/**
- * Validator to use when performing self-signup.
- *
- * The "passwordConfirmation" field is declared explicitly, so that it is part
- * of the request body type shared with the frontend. Otherwise the signup form
- * has no way to know about the errors reported for this field.
- */
-export const signupValidator = vine.create({
-  fullName: vine.string().nullable(),
-  email: email().unique({ table: 'users', column: 'email' }),
+const email = () => vine.string().trim().toLowerCase().email().maxLength(254)
+const password = () => vine.string().minLength(8).maxLength(128)
+const credentials = () => ({
   password: password(),
   passwordConfirmation: password().sameAs('password'),
 })
+const token = () => vine.string().regex(/^[A-Za-z0-9_-]{43}$/)
 
-/**
- * Validator to use before validating user credentials
- * during login
- */
+export const signupValidator = vine.create({
+  fullName: vine.string().trim().maxLength(120).nullable().optional(),
+  email: email(),
+  ...credentials(),
+})
 export const loginValidator = vine.create({
   email: email(),
-  password: vine.string(),
+  password: vine.string().maxLength(128),
 })
+export const forgotValidator = vine.create({ email: email() })
+export const verifyValidator = vine.create({ token: token() })
+export const resetValidator = vine.create({ token: token(), ...credentials() })

@@ -1,31 +1,40 @@
-/*
-|--------------------------------------------------------------------------
-| Routes file
-|--------------------------------------------------------------------------
-|
-| The routes file is used for defining the HTTP routes.
-|
-*/
-
 import { middleware } from '#start/kernel'
 import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
 
+const limit = (action: string, ...fields: string[]) => middleware.identity({ action, fields })
 router.on('/').renderInertia('home', {}).as('home')
 
 router
   .group(() => {
-    router.get('signup', [controllers.NewAccount, 'create'])
-    router.post('signup', [controllers.NewAccount, 'store'])
-
-    router.get('login', [controllers.Session, 'create'])
-    router.post('login', [controllers.Session, 'store'])
+    router.get('/register', [controllers.NewAccount, 'create'])
+    router
+      .post('/register', [controllers.NewAccount, 'store'])
+      .use(limit('register', 'email', 'fullName', 'password', 'passwordConfirmation'))
+    router.get('/signup', [controllers.NewAccount, 'create']).as('signup')
+    router
+      .post('/signup', [controllers.NewAccount, 'store'])
+      .as('signup.store')
+      .use(limit('register', 'email', 'fullName', 'password', 'passwordConfirmation'))
+    router.get('/login', [controllers.Session, 'create'])
+    router.post('/login', [controllers.Session, 'store']).use(limit('login', 'email', 'password'))
+    router.on('/forgot-password').renderInertia('auth/forgot', {}).as('forgot')
+    router.post('/forgot-password', [controllers.Identity, 'forgot']).use(limit('forgot', 'email'))
   })
   .use(middleware.guest())
 
+router.on('/reset-password').renderInertia('auth/reset', {}).as('reset')
+router
+  .post('/reset-password', [controllers.Identity, 'reset'])
+  .use(limit('reset', 'token', 'password', 'passwordConfirmation'))
+
 router
   .group(() => {
-    router.on('/dashboard').renderInertia('dashboard', {}).as('dashboard')
-    router.post('logout', [controllers.Session, 'destroy'])
+    router.on('/verify-email').renderInertia('auth/verify', {}).as('verify')
+    router.post('/verify-email', [controllers.Identity, 'verify']).use(limit('verify', 'token'))
+    router.post('/verify-email/resend', [controllers.Identity, 'resend']).use(limit('resend'))
+    router.post('/logout', [controllers.Session, 'destroy'])
+    router.on('/app').renderInertia('dashboard', {}).as('dashboard').use(middleware.verified())
+    router.get('/dashboard', ({ response }) => response.redirect('/app')).use(middleware.verified())
   })
   .use(middleware.auth())

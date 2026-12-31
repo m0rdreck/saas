@@ -54,6 +54,9 @@ export default function Login() {
         )}
       </Form>
 
+      <Link route="forgot" className="il">
+        Mot de passe oublié ?
+      </Link>
       <p className="auth__foot">
         New here?{' '}
         <Link route="new_account.create" className="il">

@@ -30,6 +30,9 @@ export default class HttpExceptionHandler extends ExceptionHandler {
    * response to the client
    */
   async handle(error: unknown, ctx: HttpContext) {
+    if (error instanceof Error && 'code' in error && error.code === 'E_BAD_CSRF_TOKEN') {
+      return ctx.response.forbidden({ message: 'Session expirée ou formulaire invalide.' })
+    }
     return super.handle(error, ctx)
   }
 
