@@ -65,6 +65,11 @@ export default class HttpExceptionHandler extends ExceptionHandler {
    * response to the client
    */
   async handle(error: unknown, ctx: HttpContext) {
+    // The database-backed session can fail before or after the health query.
+    if (ctx.route?.name === 'health') {
+      ctx.response.header('Cache-Control', 'no-store')
+      return ctx.response.status(503).send({ ok: false })
+    }
     if (
       error instanceof Error &&
       'code' in error &&

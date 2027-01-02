@@ -10,6 +10,21 @@ Utiliser des données fictives, un hôte de staging dédié et des identifiants 
 4. Appeler `node ace ops:check` toutes les minutes. Raccorder le code de sortie non nul et l’absence de signal à une alerte externe. La commande surveille HTTP, PostgreSQL, les traitements en attente depuis plus de dix minutes, les échecs récents et le disque local sous 10 % libres. Ajouter côté fournisseur une alerte stockage et une sonde HTTPS indépendante. Vérifier la réception des alertes en staging. Voir [ADR-0005](../../docs/decisions/ADR-0005-recette-pilote.md) pour le budget mensuel.
 5. Contrôler l’isolation avec deux organisations, la désactivation d’un technicien, l’envoi SMTP de test, la photo, la publication, la révocation et les retours arrière sur les navigateurs de référence. Fermer l’accès en cas de fuite ou de reprise incohérente. Conserver les preuves datées et sans données personnelles.
 
+## Vérifier l’image avant le staging
+
+Depuis la racine d’une copie propre du commit, avec Docker et PostgreSQL 17 Alpine disponible localement, exécuter les deux commandes suivantes.
+
+```sh
+docker build -t sav-pilot:local .
+bash ops/test-image.sh sav-pilot:local
+```
+
+Le test crée un réseau interne sans port publié et une base jetable. Il applique les migrations, démarre le serveur et le worker sans privilèges sur un système de fichiers en lecture seule avec /tmp temporaire, vérifie la connexion du worker et les lectures de la file, l’accueil, son JavaScript et Sharp. Une coupure PostgreSQL doit donner HTTP 503 avec uniquement `{"ok":false}` et sans cache. Les identifiants S3 sont fictifs. Aucun accès au fournisseur ni envoi SMTP n’est testé ici.
+
+Sur un disque sous 10 % libres, le test vérifie que la commande de supervision échoue avec la seule alerte `disk`. Un avertissement interdit d’utiliser cet hôte pour le staging tant que la capacité reste insuffisante. Exécuter de nouveau le contrôle après correction.
+
+L’image utilise la base Node 24 verrouillée par empreinte. Actualiser cette empreinte après revue des mises à jour de sécurité et rejouer les contrôles. Injecter les variables à l’exécution uniquement. Utiliser la même image pour le serveur (commande par défaut) et le worker (`node ace queue:work`) dans deux services distincts. Les migrations restent une opération séparée. Conserver l’image précédente et vérifier sa compatibilité avec le schéma avant toute bascule.
+
 ## Recette locale du 2 janvier 2027
 
 Révision `381eaa8`, Node 24, PostgreSQL 17 et stockage local. Les essais utilisent exclusivement des données fictives. Les commandes de reproduction figurent dans le [README](../../README.md).

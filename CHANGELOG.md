@@ -4,6 +4,11 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ## [Non publié]
 
+### 2027-01-02 — T20 · Image Docker et panne PostgreSQL (US23, NEG-23.04)
+
+- Image Node 24 en plusieurs étapes, sans compte privilégié à l’exécution. La recette Docker isolée contrôle les migrations, le serveur, le worker, Sharp, les ressources compilées et la supervision.
+- Si la session PostgreSQL échoue pendant une sonde de santé, la réponse reste un 503 JSON minimal sans cache.
+
 ### 2027-01-02 — T20 · Fermeture après échec de restauration
 
 - Le lanceur de tests ferme AdonisJS même en cas d’erreur dans le nettoyage Japa. La recette négative vérifie que la restauration refuse un jeu incomplet et que le processus rend la main sans intervention.
