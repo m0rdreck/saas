@@ -15,12 +15,23 @@ type Props = {
   choices: (keyof typeof states)[]
 }
 const labels = { ...states, created: 'Création', updated: 'Modification' }
+const tone: Record<string, string> = {
+  open: '',
+  waiting: 'badge--muted',
+  in_progress: 'badge--ok',
+  resolved: 'badge--ok',
+  closed: 'badge--muted',
+}
 export default function ShowTicket({ tenantId, ticket, history, choices }: Props) {
   const routeParams = { tenantId, id: ticket.id }
   return (
     <Page
       title={'T-' + ticket.reference + ' · ' + ticket.subject}
-      description={states[ticket.status]}
+      description={
+        <span className={'badge badge--sm ' + (tone[ticket.status] ?? '')}>
+          {states[ticket.status]}
+        </span>
+      }
       actions={
         <Link route="tickets.index" routeParams={{ tenantId }}>
           Tickets
@@ -72,13 +83,18 @@ export default function ShowTicket({ tenantId, ticket, history, choices }: Props
             </div>
           )}
         </Form>
-        <h2>Historique</h2>
-        {history.map((e) => (
-          <p key={e.id}>
-            {new Date(e.created_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })} ·{' '}
-            {labels[e.action]} {e.reason}
-          </p>
-        ))}
+        <h2 className="section__title">Historique</h2>
+        <div className="timeline">
+          {history.map((e) => (
+            <div key={e.id} className="timeline__item">
+              <div className="timeline__time">
+                {new Date(e.created_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })}
+              </div>
+              <div className="timeline__label">{labels[e.action]}</div>
+              {e.reason && <div className="timeline__reason">{e.reason}</div>}
+            </div>
+          ))}
+        </div>
       </div>
       {ticket.status !== 'closed' && (
         <NewVisit tenantId={tenantId} customerId={ticket.customer_id} ticketId={ticket.id} />

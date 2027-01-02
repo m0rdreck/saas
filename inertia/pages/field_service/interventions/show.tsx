@@ -14,6 +14,13 @@ const labels = {
   created: 'Création',
   corrected: 'Correction des heures',
 }
+const tone: Record<string, string> = {
+  draft: 'badge--muted',
+  planned: '',
+  in_progress: 'badge--ok',
+  completed: 'badge--ok',
+  cancelled: 'badge--warn',
+}
 const date = (v?: string | null) =>
   v ? DateTime.fromISO(v).setZone('Europe/Paris').toFormat("yyyy-MM-dd'T'HH:mm") : ''
 type Visit = {
@@ -60,7 +67,12 @@ export default function VisitPage({
   const version = <input type="hidden" name="version" value={v.version} />
   const editable = v.status === 'draft' || v.status === 'planned'
   return (
-    <Page title={'I-' + v.reference + ' · ' + v.title} description={labels[v.status]}>
+    <Page
+      title={'I-' + v.reference + ' · ' + v.title}
+      description={
+        <span className={'badge badge--sm ' + (tone[v.status] ?? '')}>{labels[v.status]}</span>
+      }
+    >
       <div key={v.version} className="auth__form">
         {owner ? (
           <Link route="customers.show" routeParams={{ tenantId, id: v.customer_id }}>
@@ -268,12 +280,16 @@ export default function VisitPage({
         )}
         {owner && (
           <section>
-            <h2>Historique</h2>
-            {history.map((e) => (
-              <p key={e.id}>
-                {date(e.created_at).replace('T', ' ')} · {labels[e.action]} {e.reason}
-              </p>
-            ))}
+            <h2 className="section__title">Historique</h2>
+            <div className="timeline">
+              {history.map((e) => (
+                <div key={e.id} className="timeline__item">
+                  <div className="timeline__time">{date(e.created_at).replace('T', ' ')}</div>
+                  <div className="timeline__label">{labels[e.action]}</div>
+                  {e.reason && <div className="timeline__reason">{e.reason}</div>}
+                </div>
+              ))}
+            </div>
           </section>
         )}
       </div>
