@@ -23,6 +23,7 @@ npx playwright install --only-shell chromium
 npm run typecheck
 npm run lint
 SAV_RESTORE_DRILL=1 bash ops/test-local.sh
+bash ops/test-local.sh restore-negative
 SAV_PERFORMANCE=1 bash ops/test-local.sh
 bash ops/test-local.sh mailpit
 bash ops/test-local.sh starter

@@ -10,6 +10,7 @@ query() { pg psql -X -U app -d "$1" -v ON_ERROR_STOP=1 -At -c "$2"; }
 work=$(mktemp -d)
 created=0
 objects="tmp/private/$target"
+mkdir -p tmp/private
 mkdir "$objects"
 cleanup() {
   if [[ $created == 1 ]]; then pg dropdb -U app "$target"; fi
@@ -22,7 +23,10 @@ query "$source_db" "INSERT INTO customers (id,tenant_id,type,name,normalized_nam
   FROM tenants WHERE status='active' ORDER BY id LIMIT 2" >/dev/null
 fixture="SELECT tenant_id || '|' || id FROM customers WHERE normalized_name='restore fixture' ORDER BY tenant_id"
 query "$source_db" "$fixture" > "$work/fixtures"
-[[ $(wc -l < "$work/fixtures") == 2 ]]
+if [[ $(wc -l < "$work/fixtures") != 2 ]]; then
+  echo 'Restore refused: two fixture organisations required' >&2
+  exit 1
+fi
 head -1 "$work/fixtures" > "$work/erased"
 tail -1 "$work/fixtures" > "$work/kept"
 apply_erasure() {

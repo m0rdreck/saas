@@ -51,13 +51,11 @@ new Ignitor(APP_ROOT, { importer: IMPORTER })
     configure({
       ...app.rcFile.tests,
       ...config,
-      ...{
-        setup: runnerHooks.setup,
-        teardown: runnerHooks.teardown.concat([() => app.terminate()]),
-      },
+      ...runnerHooks,
     })
   })
-  .run(() => run())
+  // A failed cleanup hook can prevent Japa from reaching its teardown callbacks.
+  .run((app) => run().finally(() => app.terminate()))
   .catch((error) => {
     process.exitCode = 1
     prettyPrintError(error)

@@ -33,6 +33,8 @@ Restaurer dans un réseau isolé sans envoi SMTP, worker, webhook ni accès aux 
 
 Le test local `SAV_RESTORE_DRILL=1 bash ops/test-local.sh` utilise pg_dump, pg_restore et une archive locale sur données fictives. Il vérifie l’échec sur PDF absent ou corrompu, la suppression d’une fiche témoin, la conservation de la fiche homonyme et les lectures A/B. Il simule aussi deux invitations annulées après la sauvegarde et vérifie leur révocation après restauration. Il ne valide ni le chiffrement hors machine ni les permissions du fournisseur.
 
+Le contrôle `bash ops/test-local.sh restore-negative` lance volontairement la restauration sans organisations témoins. Le refus explicite et le code de sortie 1 du processus de test sont attendus. Un dépassement de 60 secondes ou un échec du nettoyage de la base fait échouer le contrôle.
+
 ## Paiements et vente
 
 Paiements réels interdits au pilote. L’intégration est limitée aux clés de test hors mode production. Sur une sandbox distincte, vérifier le prix côté serveur, Checkout, Portal, invoice.paid, invoice.payment_failed et les événements de création, mise à jour et suppression d’abonnement. Configurer exclusivement POST /webhooks/stripe avec le secret de cet environnement. Vérifier les doublons, le désordre, le refus de paiement, la fin de période et la commande `node ace billing:reconcile`. Examiner les événements en quarantaine avant toute correction. Aucun retour navigateur n’accorde de droits.

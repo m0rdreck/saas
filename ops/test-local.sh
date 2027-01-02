@@ -33,7 +33,13 @@ if [[ ${1:-} == starter ]]; then
   exit
 fi
 node ace migration:run --force
-if [[ ${1:-} =~ ^(chromium|firefox|webkit)$ ]]; then
+if [[ ${1:-} == restore-negative ]]; then
+  # The unit suite creates no organisations. Reject the drill and still close the DB pool.
+  status=0
+  output=$(SAV_RESTORE_DRILL=1 timeout 60s node ace test unit 2>&1) || status=$?
+  printf '%s\n' "$output"
+  [[ $status == 1 && $output == *'Restore refused: two fixture organisations required'* ]]
+elif [[ ${1:-} =~ ^(chromium|firefox|webkit)$ ]]; then
   SAV_BROWSER="$1" node ace test browser --browser="$1"
 elif [[ ${1:-} == mailpit ]]; then
   bash ops/mailpit-test.sh

@@ -4,6 +4,10 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ## [Non publié]
 
+### 2027-01-02 — T20 · Fermeture après échec de restauration
+
+- Le lanceur de tests ferme AdonisJS même en cas d’erreur dans le nettoyage Japa. La recette négative vérifie que la restauration refuse un jeu incomplet et que le processus rend la main sans intervention.
+
 ### 2027-01-02 — T20 · Invitations après restauration (US24, NEG-24.05)
 
 - La reprise locale révoque les invitations en attente sur la copie restaurée et refuse la reprise si une invitation reste active. Deux organisations fictives reproduisent une annulation postérieure à la sauvegarde.
