@@ -34,7 +34,7 @@ export default class TenantMiddleware {
     const access = await entitlement(db.connection(), id)
     if (access.state === 'expired') fail(403, 'Accès à cet espace expiré.')
     const { request } = ctx
-    const header = request.header('x-tenant-id')
+    const header = request.headers()['x-tenant-id']
     if ((header !== undefined && header !== id) || hasTenantField(request.body(), request.qs()))
       fail(422, 'Espace incohérent.')
     return next()

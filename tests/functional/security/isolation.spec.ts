@@ -117,6 +117,14 @@ test.group('T04 tenant isolation', (group) => {
     assert.equal(await status(session.visit(`/app/${b}/members`)), 403)
     assert.equal(await status(session.visit(`/app/${b}/invitations`, { email: email() })), 403)
 
+    const recipient = email()
+    for (const payload of [{ tenant_id: a }, { tenantId: b }, { filters: [{ tenantId: b }] }]) {
+      const result = await session.visit(`/app/${a}/invitations`, { email: recipient, ...payload })
+      assert.equal(result.status, 422)
+    }
+    assert.equal(await invitationCount(a, recipient), 0)
+    assert.equal(await invitationCount(b, recipient), 0)
+
     // La session n'est pas l'autorité : sélectionner B ne change pas les droits
     // en A ni ne confère owner en B.
     assert.equal(await status(session.visit(`/app/tenants/${b}/select`, {})), 302)
@@ -150,6 +158,14 @@ test.group('T04 tenant isolation', (group) => {
       await status(owner.visit(`/app/${a}/dashboard`, undefined, true, { 'x-tenant-id': b })),
       422
     )
+
+    for (const header of ['', b, a + ', ' + b]) {
+      const result = await owner.visit(`/app/${a}/dashboard`, undefined, true, {
+        'X-Tenant-ID': header,
+      })
+      assert.equal(result.status, 422)
+    }
+    assert.equal(await status(owner.visit(`/app/${a}/dashboard?filter[tenantId]=${a}`)), 422)
 
     // Positif : invitation valide créée sous A, rien sous B.
     const valid = email()

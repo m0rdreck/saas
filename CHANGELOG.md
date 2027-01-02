@@ -4,6 +4,10 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ## [Non publié]
 
+### 2027-01-02 — T04 · Sélection de l’organisation
+
+- Si l’en-tête X-Tenant-ID est présent, sa valeur doit correspondre exactement à l’organisation de la route. Les tests couvrent les valeurs vides et multiples ainsi que les identifiants imbriqués dans les demandes d’invitation.
+
 ### 2027-01-02 — T22 · Contrôle de l’interface
 
 - Sous Firefox, le lien ouvert dans l’onglet de vérification pouvait réafficher le jeton dans la barre d’adresse. Le formulaire le récupère avant la mise à jour de l’historique par Inertia.
