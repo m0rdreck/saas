@@ -11,6 +11,8 @@
 */
 
 process.env.NODE_ENV = 'test'
+process.env.STRIPE_WEBHOOK_SECRET = 'whsec_' + crypto.randomUUID()
+process.env.STRIPE_SECRET_KEY = 'disabled_for_tests'
 
 import 'reflect-metadata'
 import { Ignitor, prettyPrintError } from '@adonisjs/core/ignitor'

@@ -4,6 +4,56 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ## [Non publié]
 
+### 2027-01-02 — T18–22 · Recette locale du pilote
+
+- T18 utilise le SDK officiel Stripe 23.4.0, MIT, compatible Node 24, pour signer les essais et vérifier les notifications sur le corps brut. Les événements sont dédupliqués en base puis traités après relecture de l’abonnement. Checkout et Portal ont été testés sur transport simulé.
+- T19 ajoute les demandes d’export et d’effacement du propriétaire et la préparation manuelle d’une archive privée par `node ace privacy:export`. La remise et la purge suivent la procédure support.
+- T20 ajoute le contrôle `node ace ops:check` et un exercice local de restauration PostgreSQL avec fichiers privés et suppression témoin.
+- T21 génère le socle dans un répertoire neuf et vérifie séparément installation, migrations, tests, typage, lint et build.
+- T22 remplace l’accueil de démonstration, avertit avant de quitter un compte rendu modifié et mesure les temps HTTP et PDF. Voir ADR-0005 et le guide du pilote pour les validations restantes.
+
+### 2027-01-01 — T13–17 · Rapports, consultation privée et mobile
+
+- PDFKit 0.22 produit une version figée à partir des données et photos privées. La correction conserve le PDF antérieur et invalide ses liens quand la nouvelle version est publiée.
+- Démarrer `node ace queue:work` et planifier `node ace outbox:relay` toutes les cinq secondes. Après quatre distributions sans résultat et expiration du dernier délai de cinq minutes, le relais déclenche le traitement d’échec et libère les réservations de publication. Examiner les envois incertains avant toute nouvelle demande.
+- Le lecteur échange le secret du fragment contre une session de quinze minutes. Chaque lecture vérifie la version, le lien et son expiration. Les essais de courriel utilisent un transport simulé.
+- Le service worker limite son cache aux ressources statiques compilées. Le parcours Chromium à 360 px couvre la perte de réseau, la reprise, la photo, le PDF, la révocation et le retour arrière après déconnexion. Installation HTTPS sur appareil physique à vérifier.
+
+### 2027-01-01 — T12 · Droits et quotas
+
+- Droits relus sous verrou, passage en lecture seule à la fin de l’essai puis fin de consultation après 30 jours. Les invitations peuvent être révoquées en lecture seule.
+- Le tableau de bord propriétaire affiche les places, les publications et les octets consommés ou réservés. Réservations PostgreSQL par opération, attribution de la dernière unité et changement de mois à Paris testés.
+
+### 2027-01-01 — T10–11 · Photos privées et brouillons
+
+- Sauvegarde avec version attendue, aperçu du texte, ajout, réordonnancement et retrait des photos. Les fichiers sont servis après contrôle d’accès à l’intervention, avec vérification de leur empreinte.
+- Drive 4 (MIT, AdonisJS 7), SDK S3 3 et Sharp 0.35 (Apache 2.0) verrouillés pour Node 24. Stockage local privé pour les tests, S3 privé requis en production. Plafond de décodage retenu de 40 mégapixels, JPEG de sortie de 1 600 pixels maximum.
+- Exécuter périodiquement `node ace files:prune` pour reprendre les suppressions et libérer les réservations des transferts abandonnés depuis plus d’une heure. Intégration S3 distante à vérifier en staging.
+
+### 2027-01-01 — T08–09 · Interventions et planning
+
+- Affectation, créneaux saisis en heure de Paris, détection des heures ambiguës et des chevauchements. Contrôle du client et du ticket par clés composites, transitions et corrections auditées.
+- Planning par date et compteurs calculés sur la portée autorisée. Un technicien ne voit que ses affectations visibles. Le test Chromium couvre le parcours mobile de la fiche client au brouillon avec photo.
+
+### 2027-01-01 — T07 · Tickets
+
+- Création idempotente avec empreinte initiale, références locales sérialisées sous verrou, historique et transitions motivées. La clôture est refusée tant qu’une intervention reste active. Une réouverture motivée revient à l’état ouvert.
+
+### 2026-12-31 — T06 · Navigation et sécurité
+
+- Affichage de l’organisation active, navigation mobile et erreurs de formulaire. Politique CSP, en-tête no-referrer, contrôle PostgreSQL minimal sur GET /health et règle ESLint sur les imports du socle.
+- Exemple sans SAV sur les invitations avec test A/B. Validation du clone complet en T21 et exploitation externe en T20.
+
+### 2026-12-31 — T05 · Entreprise et clients
+
+- Paramètres réservés au propriétaire, recherche paginée littérale, fiche, archivage et restauration. Versions contrôlées en transaction, audit sans coordonnées, tests de concurrence et parcours mobile Chromium.
+- Logo facultatif différé au service de fichiers. Historique enrichi avec les tickets et interventions en T07 et T08.
+
+### 2026-12-31 — T04 · Isolation des organisations
+
+- Rejet des identifiants tenant dans le corps et la query, y compris imbriqués. Vérification des rôles entre onglets, révocation immédiate et clés étrangères composites des invitations et de l’audit.
+- Les conflits de version des fiches seront testés avec les premières ressources modifiables en T05.
+
 ### 2026-12-31 — T03 · Organisations et équipe (US03–05)
 
 - Création transactionnelle de l’organisation, du propriétaire, de l’essai et de l’audit. La dernière sélection est mémorisée en session, les droits sont relus sur la route.

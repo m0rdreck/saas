@@ -58,6 +58,7 @@ export default defineConfig({
     () => import('@adonisjs/lucid/database_provider'),
     () => import('@adonisjs/limiter/limiter_provider'),
     () => import('@adonisjs/mail/mail_provider'),
+    () => import('@adonisjs/drive/drive_provider'),
     () => import('@adonisjs/queue/queue_provider'),
     () => import('@adonisjs/cors/cors_provider'),
     () => import('@adonisjs/inertia/inertia_provider'),
@@ -90,6 +91,9 @@ export default defineConfig({
   */
   tests: {
     suites: [
+      ...(process.env.SAV_PERFORMANCE === '1'
+        ? [{ files: ['tests/performance/*.spec.ts'], name: 'performance', timeout: 120000 }]
+        : []),
       {
         files: ['tests/unit/**/*.spec.{ts,js}'],
         name: 'unit',

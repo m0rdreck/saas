@@ -1,10 +1,21 @@
+import saas from '#config/saas'
+import product from '#config/product'
+import { registerProductRoutes } from './routes/product.js'
 import { registerCoreRoutes } from './routes/core.js'
 import { middleware } from '#start/kernel'
 import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
 
 const limit = (action: string, ...fields: string[]) => middleware.identity({ action, fields })
-router.on('/').renderInertia('home', {}).as('home')
+router
+  .on('/')
+  .renderInertia('home', {
+    brand: saas.brand.name,
+    headline: product.headline,
+    description: product.description,
+    days: product.plans.trial.durationDays,
+  })
+  .as('home')
 
 router
   .group(() => {
@@ -39,3 +50,4 @@ router
   })
   .use(middleware.auth())
 registerCoreRoutes()
+registerProductRoutes()

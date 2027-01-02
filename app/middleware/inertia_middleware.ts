@@ -26,6 +26,9 @@ export default class InertiaMiddleware extends BaseInertiaMiddleware {
      * transformers for rich data-types like Models.
      */
     return {
+      workspace: ctx.inertia.always(
+        ctx.membership ? { id: ctx.membership.tenantId, name: ctx.membership.tenantName } : null
+      ),
       errors: ctx.inertia.always(this.getValidationErrors(ctx)),
       user: ctx.inertia.always(auth?.user ? UserTransformer.transform(auth.user) : undefined),
       preferences: ctx.inertia.always({ theme }),

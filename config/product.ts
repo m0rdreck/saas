@@ -11,6 +11,9 @@ const GB = 1024 * MB
 
 export const productConfig = {
   key: 'field_service',
+  headline: 'Du premier appel au rapport d’intervention',
+  description:
+    'Planifiez les visites de votre équipe, ajoutez les photos sur place et partagez un rapport PDF avec votre client par lien privé.',
 
   plans: {
     /** Essai sans carte — cahier §2.2 */
@@ -44,6 +47,7 @@ export const productConfig = {
     maxBytesPerFile: 10 * MB,
     maxPhotosPerReport: 10,
     maxImageDimensionPx: 1600,
+    maxInputPixels: 40_000_000,
   },
 } as const
 

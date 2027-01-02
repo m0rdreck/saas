@@ -21,8 +21,15 @@ declare module '@adonisjs/inertia/types' {
     'dashboard': ExtractProps<(typeof import('../../inertia/pages/dashboard.tsx'))['default']>
     'errors/not_found': ExtractProps<(typeof import('../../inertia/pages/errors/not_found.tsx'))['default']>
     'errors/server_error': ExtractProps<(typeof import('../../inertia/pages/errors/server_error.tsx'))['default']>
+    'field_service/customers/index': ExtractProps<(typeof import('../../inertia/pages/field_service/customers/index.tsx'))['default']>
+    'field_service/customers/show': ExtractProps<(typeof import('../../inertia/pages/field_service/customers/show.tsx'))['default']>
+    'field_service/interventions/index': ExtractProps<(typeof import('../../inertia/pages/field_service/interventions/index.tsx'))['default']>
+    'field_service/interventions/show': ExtractProps<(typeof import('../../inertia/pages/field_service/interventions/show.tsx'))['default']>
+    'field_service/tickets/index': ExtractProps<(typeof import('../../inertia/pages/field_service/tickets/index.tsx'))['default']>
+    'field_service/tickets/show': ExtractProps<(typeof import('../../inertia/pages/field_service/tickets/show.tsx'))['default']>
     'home': ExtractProps<(typeof import('../../inertia/pages/home.tsx'))['default']>
     'members': ExtractProps<(typeof import('../../inertia/pages/members.tsx'))['default']>
+    'settings': ExtractProps<(typeof import('../../inertia/pages/settings.tsx'))['default']>
     'workspace': ExtractProps<(typeof import('../../inertia/pages/workspace.tsx'))['default']>
   }
 }

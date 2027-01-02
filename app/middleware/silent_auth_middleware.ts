@@ -10,6 +10,7 @@ import type { NextFn } from '@adonisjs/core/types/http'
  */
 export default class SilentAuthMiddleware {
   async handle(ctx: HttpContext, next: NextFn) {
+    ctx.response.header('Referrer-Policy', 'no-referrer')
     await ctx.auth.check()
     ctx.response.header('Cache-Control', 'private, no-store')
     const user = ctx.auth.user

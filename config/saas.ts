@@ -8,7 +8,7 @@
 
 export const saasConfig = {
   brand: {
-    name: 'SAV Starter',
+    name: 'Interventions SAV',
     supportEmail: 'support@example.test',
     defaultTimezone: 'Europe/Paris',
     defaultCurrency: 'EUR',
@@ -34,7 +34,7 @@ export const saasConfig = {
   features: {
     brandingLogo: true,
     emailDelivery: true, // sinon : copie du lien seule
-    automatedExport: true, // sinon : procédure support
+    automatedExport: false, // sinon : procédure support
     stripeBilling: false, // P0-C : activer seulement après gate vente
   },
 } as const

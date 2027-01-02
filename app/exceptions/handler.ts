@@ -1,3 +1,4 @@
+import { formPage } from '../product/form_page.js'
 import app from '@adonisjs/core/services/app'
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
 import type { HttpError, StatusPageRange, StatusPageRenderer } from '@adonisjs/core/types/http'
@@ -28,12 +29,13 @@ export default class HttpExceptionHandler extends ExceptionHandler {
   // The default HTML renderer flashes form input, including reset tokens.
   async renderValidationErrorAsHTML(error: HttpError, ctx: HttpContext) {
     const path = ctx.route?.pattern
-    if (ctx.request.method() === 'POST' && (ctx.membership || path === '/app/tenants')) {
+    if (
+      ['POST', 'PATCH', 'PUT', 'DELETE'].includes(ctx.request.method()) &&
+      (ctx.membership || path === '/app/tenants')
+    ) {
       if (!ctx.request.header('X-Inertia')) return this.renderValidationErrorAsJSON(error, ctx)
       ctx.session.flashValidationErrors(error, false)
-      ctx.response.redirect(
-        ctx.membership ? '/app/' + ctx.membership.tenantId + '/members' : '/app'
-      )
+      ctx.response.redirect(formPage(ctx))
       return
     }
     if (
@@ -69,11 +71,12 @@ export default class HttpExceptionHandler extends ExceptionHandler {
       error.code === 'E_WORKSPACE' &&
       'status' in error
     ) {
-      if (ctx.request.header('X-Inertia') && ctx.request.method() === 'POST') {
+      if (
+        ctx.request.header('X-Inertia') &&
+        ['POST', 'PATCH', 'PUT', 'DELETE'].includes(ctx.request.method())
+      ) {
         ctx.session.flash('error', error.message)
-        return ctx.response.redirect(
-          ctx.membership ? '/app/' + ctx.membership.tenantId + '/members' : '/app'
-        )
+        return ctx.response.redirect(formPage(ctx))
       }
       return ctx.response.status(Number(error.status)).send({ message: error.message })
     }
@@ -85,7 +88,7 @@ export default class HttpExceptionHandler extends ExceptionHandler {
       error instanceof Error &&
       'code' in error &&
       error.code === 'E_UNAUTHORIZED_ACCESS' &&
-      ctx.request.method() === 'POST'
+      ['POST', 'PATCH', 'PUT', 'DELETE'].includes(ctx.request.method())
     ) {
       if (ctx.request.accepts(['html', 'json']) === 'json')
         return ctx.response.unauthorized({ message: 'Connexion requise.' })
@@ -101,6 +104,12 @@ export default class HttpExceptionHandler extends ExceptionHandler {
    * @note You should not attempt to send a response from this method.
    */
   async report(error: unknown, ctx: HttpContext) {
-    return super.report(error, ctx)
+    if (app.inDev) return super.report(error, ctx)
+    const status = error instanceof Error && 'status' in error ? Number(error.status) : 500
+    if (!Number.isInteger(status) || status >= 500) {
+      ctx.logger.error({ status: Number.isInteger(status) ? status : 500 }, 'HTTP request failed')
+    } else if ([401, 403, 429].includes(status)) {
+      ctx.logger.warn({ status }, 'HTTP request denied')
+    }
   }
 }

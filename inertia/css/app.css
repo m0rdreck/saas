@@ -906,3 +906,114 @@ input {
     padding: 20px;
   }
 }
+
+.app-main .page {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.app-main fieldset {
+  min-inline-size: 0;
+  border: 0;
+  padding: 0;
+}
+.app-main summary {
+  cursor: pointer;
+  padding-block: 12px;
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  .header--bar .header__inner,
+  .subnav__inner {
+    padding-inline: 16px;
+  }
+  .app-main :is(button, input, select, textarea, a) {
+    min-height: 44px;
+    max-width: 100%;
+  }
+  .app-main :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+.subnav__inner {
+  max-width: 100%;
+}
+.subnav__item:first-child {
+  flex-shrink: 0;
+}
+.subnav__item,
+.subnav__item span {
+  min-width: 0;
+}
+.subnav__item span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.planning-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  margin-block: 16px;
+}
+.planning-links a {
+  display: inline-flex;
+  align-items: center;
+}
+.planning-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  align-items: end;
+  gap: 12px;
+  margin-block: 16px 24px;
+}
+.planning-group {
+  margin-block: 22px;
+}
+.planning-group h2 {
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+.planning-visit {
+  display: grid;
+  align-self: stretch;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+.planning-visit:hover {
+  border-color: var(--ink);
+}
+.report-photo {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: contain;
+  margin-bottom: 8px;
+}
+.app-main textarea.field__input {
+  min-height: 96px;
+  resize: vertical;
+}
+.network-status {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #ffe4a0;
+  color: #482900;
+  padding: 12px 16px;
+  margin: 0;
+  font-weight: 600;
+}
+
+:focus-visible { outline: 3px solid #197da2; outline-offset: 3px; }
+.home .planning-links { margin-block: 1.5rem .75rem; }
+@media (max-width: 480px) {
+  .header--floating .header__inner { padding-inline: 16px; }
+  .header--floating .header__right { gap: 6px; }
+  .header--floating :is(button,a) { min-height: 44px; align-items: center; }
+}

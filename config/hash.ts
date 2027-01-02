@@ -32,7 +32,7 @@ const hashConfig = defineConfig({
        * Tests use a lower cost to run faster, since their hashes never
        * need to resist brute-force attacks.
        */
-      cost: app.inTest ? 1024 : 16384,
+      cost: app.inTest && process.env.SAV_PERFORMANCE !== '1' ? 1024 : 16384,
 
       /**
        * Block size (Node alias: r / blockSize).

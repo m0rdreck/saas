@@ -16,15 +16,15 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
             <ThemeToggle />
             {props.user ? (
               <Link route="dashboard" className="btn btn--primary btn--sm">
-                Dashboard
+                Mon espace
               </Link>
             ) : (
               <>
                 <Link route="session.create" className="btn btn--ghost btn--sm">
-                  Sign in
+                  Connexion
                 </Link>
                 <Link route="new_account.create" className="btn btn--primary btn--sm">
-                  Get started
+                  Inscription
                 </Link>
               </>
             )}

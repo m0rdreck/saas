@@ -6,7 +6,7 @@ import { TuyauProvider } from '@adonisjs/inertia/react'
 import { resolvePageComponent } from '@adonisjs/inertia/helpers'
 import { createInertiaApp, type ResolvedComponent } from '@inertiajs/react'
 
-const appName = import.meta.env.VITE_APP_NAME || 'AdonisJS'
+const appName = import.meta.env.VITE_APP_NAME || 'Espace de travail'
 
 createInertiaApp({
   title: (title) => (title ? `${title} - ${appName}` : appName),
@@ -27,4 +27,13 @@ createInertiaApp({
   progress: {
     color: '#4B5563',
   },
+})
+
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  void navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {
+    // Browsers without service worker permissions retain normal web access.
+  })
+}
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && location.pathname.startsWith('/app')) location.reload()
 })

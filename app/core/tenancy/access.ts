@@ -29,14 +29,20 @@ export async function resolveMember(
   tenantId: string,
   owner = false
 ) {
-  const member: Membership | null = await db
+  const member: (Membership & { tenantName: string }) | null = await db
     .from('memberships as m')
     .join('tenants as t', 't.id', 'm.tenant_id')
     .where('m.tenant_id', tenantId)
     .where('m.user_id', user.id)
     .where('m.status', 'active')
     .where('t.status', 'active')
-    .select('m.id', 'm.role', 'm.user_id as userId', 'm.tenant_id as tenantId')
+    .select(
+      'm.id',
+      'm.role',
+      't.name as tenantName',
+      'm.user_id as userId',
+      'm.tenant_id as tenantId'
+    )
     .first()
   if (!member) fail(404, 'Espace introuvable.')
   if (owner && !(await new Bouncer(user).allows(manageTeam, member)))

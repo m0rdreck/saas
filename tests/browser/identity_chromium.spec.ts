@@ -18,7 +18,15 @@ test('T02 verifies email in the waiting tab, logs out, resets and logs in', asyn
     page.setDefaultTimeout(10000)
     const token = () =>
       String(fake.messages.sent().at(-1)?.toJSON().message.text).match(/#([\w-]{43})/)?.[1]
-    await page.goto(origin + '/register')
+    await page.setViewportSize({ width: 360, height: 812 })
+    await page.goto(origin + '/')
+    await page.getByRole('heading', { level: 1 }).waitFor()
+    const width = await page.evaluate<number>('document.documentElement.scrollWidth')
+    assert.isAtMost(width, 360)
+    const signup = page.getByRole('link', { name: 'Créer mon compte' })
+    await signup.focus()
+    await page.keyboard.press('Enter')
+    await page.waitForURL('**/register')
     await page.locator('#fullName').fill('Test')
     await page.locator('#email').fill(email)
     await page.locator('#password').fill('Example-test-one')

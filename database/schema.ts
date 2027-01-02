@@ -47,6 +47,147 @@ export class AuthTokenSchema extends BaseModel {
   declare userId: string
 }
 
+export class CustomerSchema extends BaseModel {
+  static $columns = ['address', 'archivedAt', 'city', 'createdAt', 'email', 'id', 'internalNotes', 'name', 'normalizedName', 'phone', 'tenantId', 'type', 'updatedAt', 'version'] as const
+  $columns = CustomerSchema.$columns
+  @column()
+  declare address: string | null
+  @column.dateTime()
+  declare archivedAt: DateTime | null
+  @column()
+  declare city: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare email: string | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare internalNotes: string | null
+  @column()
+  declare name: string
+  @column()
+  declare normalizedName: string
+  @column()
+  declare phone: string | null
+  @column()
+  declare tenantId: string
+  @column()
+  declare type: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare version: number
+}
+
+export class DataRequestSchema extends BaseModel {
+  static $columns = ['closedAt', 'createdAt', 'id', 'kind', 'membershipId', 'tenantId'] as const
+  $columns = DataRequestSchema.$columns
+  @column.dateTime()
+  declare closedAt: DateTime | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare kind: string
+  @column()
+  declare membershipId: string
+  @column()
+  declare tenantId: string
+}
+
+export class FileSchema extends BaseModel {
+  static $columns = ['bytes', 'checksum', 'createdAt', 'createdByMembershipId', 'id', 'mimeType', 'state', 'storageKey', 'tenantId'] as const
+  $columns = FileSchema.$columns
+  @column()
+  declare bytes: bigint | number
+  @column()
+  declare checksum: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdByMembershipId: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare mimeType: string
+  @column()
+  declare state: string
+  @column()
+  declare storageKey: string
+  @column()
+  declare tenantId: string
+}
+
+export class InterventionHistorySchema extends BaseModel {
+  static $columns = ['action', 'createdAt', 'details', 'id', 'interventionId', 'membershipId', 'reason', 'tenantId'] as const
+  $columns = InterventionHistorySchema.$columns
+  @column()
+  declare action: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare details: any
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare interventionId: string
+  @column()
+  declare membershipId: string
+  @column()
+  declare reason: string | null
+  @column()
+  declare tenantId: string
+}
+
+export class InterventionSchema extends BaseModel {
+  static $columns = ['actualEnd', 'actualStart', 'addressSnapshot', 'assigneeMembershipId', 'closeReason', 'createdAt', 'customerId', 'description', 'equipmentLabel', 'id', 'internalNotes', 'plannedEnd', 'plannedStart', 'publishedAt', 'reference', 'status', 'tenantId', 'ticketId', 'title', 'updatedAt', 'version'] as const
+  $columns = InterventionSchema.$columns
+  @column.dateTime()
+  declare actualEnd: DateTime | null
+  @column.dateTime()
+  declare actualStart: DateTime | null
+  @column()
+  declare addressSnapshot: string | null
+  @column()
+  declare assigneeMembershipId: string | null
+  @column()
+  declare closeReason: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare customerId: string
+  @column()
+  declare description: string | null
+  @column()
+  declare equipmentLabel: string | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare internalNotes: string | null
+  @column.dateTime()
+  declare plannedEnd: DateTime | null
+  @column.dateTime()
+  declare plannedStart: DateTime | null
+  @column.dateTime()
+  declare publishedAt: DateTime | null
+  @column()
+  declare reference: number
+  @column()
+  declare status: string
+  @column()
+  declare tenantId: string
+  @column()
+  declare ticketId: string | null
+  @column()
+  declare title: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare version: number
+}
+
 export class InvitationSchema extends BaseModel {
   static $columns = ['createdAt', 'emailNormalized', 'expiresAt', 'id', 'invitedByMembershipId', 'role', 'status', 'tenantId', 'tokenHash', 'usedAt'] as const
   $columns = InvitationSchema.$columns
@@ -89,6 +230,29 @@ export class MembershipSchema extends BaseModel {
   declare tenantId: string
   @column()
   declare userId: string
+}
+
+export class OutboxEventSchema extends BaseModel {
+  static $columns = ['attempts', 'createdAt', 'id', 'kind', 'nextAttemptAt', 'operationKey', 'resourceId', 'status', 'tenantId'] as const
+  $columns = OutboxEventSchema.$columns
+  @column()
+  declare attempts: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare kind: string
+  @column.dateTime()
+  declare nextAttemptAt: DateTime
+  @column()
+  declare operationKey: string
+  @column()
+  declare resourceId: string
+  @column()
+  declare status: string
+  @column()
+  declare tenantId: string | null
 }
 
 export class QueueJobSchema extends BaseModel {
@@ -155,6 +319,46 @@ export class QueueScheduleSchema extends BaseModel {
   declare toDate: bigint | number | null
 }
 
+export class QuotaReservationSchema extends BaseModel {
+  static $columns = ['amount', 'createdAt', 'expiresAt', 'featureKey', 'id', 'operationKey', 'periodKey', 'state', 'tenantId'] as const
+  $columns = QuotaReservationSchema.$columns
+  @column()
+  declare amount: bigint | number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare expiresAt: DateTime | null
+  @column()
+  declare featureKey: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare operationKey: string
+  @column()
+  declare periodKey: string
+  @column()
+  declare state: string
+  @column()
+  declare tenantId: string
+}
+
+export class QuotaUsageSchema extends BaseModel {
+  static $columns = ['featureKey', 'periodKey', 'reserved', 'tenantId', 'updatedAt', 'used'] as const
+  $columns = QuotaUsageSchema.$columns
+  @column()
+  declare featureKey: string
+  @column()
+  declare periodKey: string
+  @column()
+  declare reserved: bigint | number
+  @column({ isPrimary: true })
+  declare tenantId: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare used: bigint | number
+}
+
 export class RateLimitSchema extends BaseModel {
   static $columns = ['expire', 'key', 'points'] as const
   $columns = RateLimitSchema.$columns
@@ -164,6 +368,131 @@ export class RateLimitSchema extends BaseModel {
   declare key: string
   @column()
   declare points: number
+}
+
+export class ReportDeliverySchema extends BaseModel {
+  static $columns = ['createdAt', 'createdByMembershipId', 'destination', 'id', 'operationKey', 'reportVersionId', 'sentAt', 'shareLinkId', 'startedAt', 'status', 'tenantId'] as const
+  $columns = ReportDeliverySchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdByMembershipId: string
+  @column()
+  declare destination: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare operationKey: string
+  @column()
+  declare reportVersionId: string
+  @column.dateTime()
+  declare sentAt: DateTime | null
+  @column()
+  declare shareLinkId: string | null
+  @column.dateTime()
+  declare startedAt: DateTime | null
+  @column()
+  declare status: string
+  @column()
+  declare tenantId: string
+}
+
+export class ReportPhotoSchema extends BaseModel {
+  static $columns = ['caption', 'fileId', 'id', 'kind', 'position', 'reportId', 'tenantId'] as const
+  $columns = ReportPhotoSchema.$columns
+  @column()
+  declare caption: string | null
+  @column()
+  declare fileId: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare kind: string
+  @column()
+  declare position: number
+  @column()
+  declare reportId: string
+  @column()
+  declare tenantId: string
+}
+
+export class ReportVersionPhotoSchema extends BaseModel {
+  static $columns = ['caption', 'fileId', 'id', 'kind', 'position', 'reportVersionId', 'tenantId'] as const
+  $columns = ReportVersionPhotoSchema.$columns
+  @column()
+  declare caption: string | null
+  @column()
+  declare fileId: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare kind: string
+  @column()
+  declare position: number
+  @column()
+  declare reportVersionId: string
+  @column()
+  declare tenantId: string
+}
+
+export class ReportVersionSchema extends BaseModel {
+  static $columns = ['authorMembershipId', 'checksum', 'cleanedAt', 'correctionReason', 'createdAt', 'draftVersion', 'firstPublication', 'id', 'immutableSnapshot', 'operationKey', 'pdfFileId', 'publishedAt', 'reportId', 'revision', 'status', 'tenantId'] as const
+  $columns = ReportVersionSchema.$columns
+  @column()
+  declare authorMembershipId: string
+  @column()
+  declare checksum: string | null
+  @column.dateTime()
+  declare cleanedAt: DateTime | null
+  @column()
+  declare correctionReason: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare draftVersion: number
+  @column()
+  declare firstPublication: boolean
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare immutableSnapshot: any
+  @column()
+  declare operationKey: string
+  @column()
+  declare pdfFileId: string | null
+  @column.dateTime()
+  declare publishedAt: DateTime | null
+  @column()
+  declare reportId: string
+  @column()
+  declare revision: number
+  @column()
+  declare status: string
+  @column()
+  declare tenantId: string
+}
+
+export class ReportSchema extends BaseModel {
+  static $columns = ['correctionReason', 'createdBy', 'currentPublishedVersionId', 'draftData', 'id', 'interventionId', 'tenantId', 'updatedAt', 'version'] as const
+  $columns = ReportSchema.$columns
+  @column()
+  declare correctionReason: string | null
+  @column()
+  declare createdBy: string
+  @column()
+  declare currentPublishedVersionId: string | null
+  @column()
+  declare draftData: any
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare interventionId: string
+  @column()
+  declare tenantId: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare version: number
 }
 
 export class SessionSchema extends BaseModel {
@@ -179,15 +508,63 @@ export class SessionSchema extends BaseModel {
   declare userId: string | null
 }
 
-export class SubscriptionSchema extends BaseModel {
-  static $columns = ['id', 'planKey', 'state', 'tenantId', 'trialEnd', 'version'] as const
-  $columns = SubscriptionSchema.$columns
+export class ShareLinkSchema extends BaseModel {
+  static $columns = ['createdAt', 'createdByMembershipId', 'expiresAt', 'id', 'reportVersionId', 'revokedAt', 'tenantId', 'tokenHash'] as const
+  $columns = ShareLinkSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdByMembershipId: string
+  @column.dateTime()
+  declare expiresAt: DateTime
   @column({ isPrimary: true })
   declare id: string
   @column()
+  declare reportVersionId: string
+  @column.dateTime()
+  declare revokedAt: DateTime | null
+  @column()
+  declare tenantId: string
+  @column()
+  declare tokenHash: string
+}
+
+export class ShareSessionSchema extends BaseModel {
+  static $columns = ['expiresAt', 'shareLinkId', 'tenantId', 'tokenHash'] as const
+  $columns = ShareSessionSchema.$columns
+  @column.dateTime()
+  declare expiresAt: DateTime
+  @column()
+  declare shareLinkId: string
+  @column()
+  declare tenantId: string
+  @column({ isPrimary: true })
+  declare tokenHash: string
+}
+
+export class SubscriptionSchema extends BaseModel {
+  static $columns = ['accessUntil', 'id', 'lastReconciledAt', 'periodEnd', 'planKey', 'providerStatus', 'readOnlyUntil', 'state', 'stripeCustomerId', 'stripeSubscriptionId', 'tenantId', 'trialEnd', 'version'] as const
+  $columns = SubscriptionSchema.$columns
+  @column.dateTime()
+  declare accessUntil: DateTime | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column.dateTime()
+  declare lastReconciledAt: DateTime | null
+  @column.dateTime()
+  declare periodEnd: DateTime | null
+  @column()
   declare planKey: string
   @column()
+  declare providerStatus: string | null
+  @column.dateTime()
+  declare readOnlyUntil: DateTime | null
+  @column()
   declare state: string
+  @column()
+  declare stripeCustomerId: string | null
+  @column()
+  declare stripeSubscriptionId: string | null
   @column()
   declare tenantId: string
   @column.dateTime()
@@ -197,12 +574,20 @@ export class SubscriptionSchema extends BaseModel {
 }
 
 export class TenantSchema extends BaseModel {
-  static $columns = ['createdAt', 'id', 'name', 'status', 'timezone', 'updatedAt'] as const
+  static $columns = ['address', 'contactEmail', 'contactPhone', 'createdAt', 'id', 'legalName', 'name', 'status', 'timezone', 'updatedAt', 'version'] as const
   $columns = TenantSchema.$columns
+  @column()
+  declare address: string | null
+  @column()
+  declare contactEmail: string | null
+  @column()
+  declare contactPhone: string | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column({ isPrimary: true })
   declare id: string
+  @column()
+  declare legalName: string | null
   @column()
   declare name: string
   @column()
@@ -211,6 +596,62 @@ export class TenantSchema extends BaseModel {
   declare timezone: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
+  @column()
+  declare version: number
+}
+
+export class TicketHistorySchema extends BaseModel {
+  static $columns = ['action', 'createdAt', 'id', 'membershipId', 'reason', 'tenantId', 'ticketId'] as const
+  $columns = TicketHistorySchema.$columns
+  @column()
+  declare action: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare membershipId: string
+  @column()
+  declare reason: string | null
+  @column()
+  declare tenantId: string
+  @column()
+  declare ticketId: string
+}
+
+export class TicketSchema extends BaseModel {
+  static $columns = ['createdAt', 'customerId', 'description', 'id', 'operationHash', 'operationId', 'priority', 'reference', 'resolution', 'status', 'subject', 'tenantId', 'updatedAt', 'version', 'waitingReason'] as const
+  $columns = TicketSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare customerId: string
+  @column()
+  declare description: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare operationHash: string | null
+  @column()
+  declare operationId: string | null
+  @column()
+  declare priority: string
+  @column()
+  declare reference: number
+  @column()
+  declare resolution: string | null
+  @column()
+  declare status: string
+  @column()
+  declare subject: string
+  @column()
+  declare tenantId: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare version: number
+  @column()
+  declare waitingReason: string | null
 }
 
 export class UserSchema extends BaseModel {
@@ -236,4 +677,29 @@ export class UserSchema extends BaseModel {
   declare updatedAt: DateTime | null
   @column.dateTime()
   declare verifiedAt: DateTime | null
+}
+
+export class WebhookEventSchema extends BaseModel {
+  static $columns = ['eventId', 'id', 'lastErrorCode', 'processedAt', 'provider', 'providerObjectId', 'receivedAt', 'status', 'tenantId', 'type'] as const
+  $columns = WebhookEventSchema.$columns
+  @column()
+  declare eventId: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare lastErrorCode: string | null
+  @column.dateTime()
+  declare processedAt: DateTime | null
+  @column()
+  declare provider: string
+  @column()
+  declare providerObjectId: string
+  @column.dateTime()
+  declare receivedAt: DateTime
+  @column()
+  declare status: string
+  @column()
+  declare tenantId: string | null
+  @column()
+  declare type: string
 }

@@ -1,8 +1,21 @@
+import db from '@adonisjs/lucid/services/db'
 import router from '@adonisjs/core/services/router'
 import { middleware } from '#start/kernel'
 import { controllers } from '#generated/controllers'
 
 export function registerCoreRoutes() {
+  router.post('/webhooks/stripe', [controllers.Billing, 'webhook'])
+  router
+    .get('/health', async ({ response }) => {
+      response.header('Cache-Control', 'no-store')
+      try {
+        await db.rawQuery('SELECT 1')
+        return { ok: true }
+      } catch {
+        return response.status(503).send({ ok: false })
+      }
+    })
+    .as('health')
   const team = controllers.Tenancy
   const fields = (action: string, ...allowed: string[]) =>
     middleware.identity({ action, fields: allowed })
@@ -17,9 +30,18 @@ export function registerCoreRoutes() {
       router
         .post('/invitations/accept', [team, 'accept'])
         .use(fields('accept', 'tenantId', 'token'))
-      router.get('/app/:tenantId/dashboard', [team, 'dashboard']).use(middleware.tenant({}))
       router
         .group(() => {
+          router
+            .post('/billing/checkout', [controllers.Billing, 'checkout'])
+            .use(fields('checkout'))
+          router.post('/billing/portal', [controllers.Billing, 'portal']).use(fields('portal'))
+          router.post('/exports', [controllers.Settings, 'requestExport']).use(fields('export'))
+          router
+            .post('/erasure', [controllers.Settings, 'requestErasure'])
+            .use(fields('erasure', 'confirmed'))
+          router.get('/settings', [controllers.Settings, 'show'])
+          router.patch('/settings', [controllers.Settings, 'update'])
           router.get('/members', [team, 'members'])
           router.get('/invitations', [team, 'members']).as('team.invitations')
           router.post('/invitations', [team, 'invite']).use(fields('invite', 'email'))

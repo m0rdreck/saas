@@ -5,9 +5,10 @@ export class Browser {
   version = ''
   async visit(
     path: string,
-    data?: Record<string, unknown>,
+    data?: Record<string, unknown> | FormData,
     csrf = true,
-    headers: Record<string, string> = {}
+    headers: Record<string, string> = {},
+    method: 'POST' | 'PATCH' | 'PUT' | 'DELETE' = 'POST'
   ) {
     const address = server.getNodeServer()?.address()
     if (!address || typeof address === 'string') throw new Error('Missing test server')
@@ -19,16 +20,16 @@ export class Browser {
     for (let attempt = 0; attempt < 2; attempt++) {
       const res = await fetch(url, {
         redirect: 'manual',
-        method: data ? 'POST' : 'GET',
+        method: data ? method : 'GET',
         headers: {
-          'accept': 'application/json',
-          'content-type': 'application/json',
-          'cookie': Array.from(this.cookies, ([k, v]) => k + '=' + v).join('; '),
+          accept: 'application/json',
+          ...(data instanceof FormData ? {} : { 'content-type': 'application/json' }),
+          cookie: Array.from(this.cookies, ([k, v]) => k + '=' + v).join('; '),
           ...(data && csrf ? { 'x-xsrf-token': this.cookies.get('XSRF-TOKEN') ?? '' } : {}),
           ...(!data ? { 'x-inertia': 'true', 'x-inertia-version': this.version } : {}),
           ...headers,
         },
-        body: data ? JSON.stringify(data) : undefined,
+        body: data instanceof FormData ? data : data ? JSON.stringify(data) : undefined,
       })
       for (const entry of res.headers.getSetCookie()) {
         const pair = entry.split(';')[0]

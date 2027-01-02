@@ -1,13 +1,16 @@
 <!DOCTYPE html>
-<html data-theme="{{ request.plainCookie('app_theme', { defaultValue: 'light', encoded: false }) }}">
+<html lang="fr" data-theme="{{ request.plainCookie('app_theme', { defaultValue: 'light', encoded: false }) }}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#174d62" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/app-192.png" />
     <title data-inertia>
-      AdonisJS
+      Espace de travail
     </title>
 
-    @viteReactRefresh()
+    @viteReactRefresh({ nonce: cspNonce })
     @vite(['inertia/app.tsx'])
     @inertiaHead()
     @stack('dumper')

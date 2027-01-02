@@ -9,13 +9,9 @@ export default function ServerError() {
             <span className="dot" /> 500
           </span>
         </div>
-        <div className="pc-lead">
-          <span>Something broke.</span>
-          <em>The server hit an unexpected error.</em>
-        </div>
+        <h1 className="pc-lead">Service indisponible</h1>
         <p className="pc-para">
-          Try again in a moment. If the problem persists, check the server logs for the underlying
-          exception.
+          Réessayez dans quelques instants. Si le problème persiste, contactez le support.
         </p>
       </article>
     </div>

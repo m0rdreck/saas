@@ -1,3 +1,4 @@
+import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/shield'
 
 const shieldConfig = defineConfig({
@@ -9,12 +10,37 @@ const shieldConfig = defineConfig({
     /**
      * Enable the Content-Security-Policy header.
      */
-    enabled: false,
+    enabled: true,
 
     /**
      * Per-resource CSP directives.
      */
-    directives: {},
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: [
+        "'self'",
+        '@nonce',
+        ...(app.inDev ? ['http://localhost:5173', 'http://127.0.0.1:5173'] : []),
+      ],
+      connectSrc: [
+        ...(app.inTest ? ['ws://127.0.0.1:*', 'ws://localhost:*'] : []),
+        "'self'",
+        ...(app.inDev
+          ? [
+              'http://localhost:5173',
+              'http://127.0.0.1:5173',
+              'ws://localhost:5173',
+              'ws://127.0.0.1:5173',
+            ]
+          : []),
+      ],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", 'data:', 'blob:'],
+      baseUri: ["'none'"],
+      objectSrc: ["'none'"],
+      frameAncestors: ["'none'"],
+      formAction: ["'self'"],
+    },
 
     /**
      * Report violations without blocking resources.
@@ -36,7 +62,7 @@ const shieldConfig = defineConfig({
      * Route patterns to exclude from CSRF checks.
      * Useful for external webhooks or API endpoints.
      */
-    exceptRoutes: [],
+    exceptRoutes: ['/webhooks/stripe'],
 
     /**
      * Expose an encrypted XSRF-TOKEN cookie for frontend HTTP clients.

@@ -203,6 +203,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/session_controller').default['destroy']>>>
     }
   }
+  'billing.webhook': {
+    methods: ["POST"]
+    pattern: '/webhooks/stripe'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/billing_controller').default['webhook']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/billing_controller').default['webhook']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/billing_controller').default['webhook']>>>
+    }
+  }
+  'health': {
+    methods: ["GET","HEAD"]
+    pattern: '/health'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
   'dashboard': {
     methods: ["GET","HEAD"]
     pattern: '/app'
@@ -268,17 +294,82 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['accept']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
-  'tenancy.dashboard': {
-    methods: ["GET","HEAD"]
-    pattern: '/app/:tenantId/dashboard'
+  'billing.checkout': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/billing/checkout'
     types: {
       body: {}
       paramsTuple: [ParamValue]
       params: { tenantId: ParamValue }
       query: {}
-      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['dashboard']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['dashboard']>>>
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['dashboard']>>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/billing_controller').default['checkout']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/billing_controller').default['checkout']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/billing_controller').default['checkout']>>>
+    }
+  }
+  'billing.portal': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/billing/portal'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/billing_controller').default['portal']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/billing_controller').default['portal']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/billing_controller').default['portal']>>>
+    }
+  }
+  'settings.request_export': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/exports'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['requestExport']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['requestExport']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['requestExport']>>>
+    }
+  }
+  'settings.request_erasure': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/erasure'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['requestErasure']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['requestErasure']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['requestErasure']>>>
+    }
+  }
+  'settings.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/app/:tenantId/settings'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['show']>>>
+    }
+  }
+  'settings.update': {
+    methods: ["PATCH"]
+    pattern: '/app/:tenantId/settings'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/settings').settings)>>
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/settings').settings)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'tenancy.members': {
@@ -370,6 +461,422 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['disable']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['disable']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tenancy_controller').default['disable']>>>
+    }
+  }
+  'shares.landing': {
+    methods: ["GET","HEAD"]
+    pattern: '/share'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['landing']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['landing']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['landing']>>>
+    }
+  }
+  'shares.exchange': {
+    methods: ["POST"]
+    pattern: '/share/exchange'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['exchange']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['exchange']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['exchange']>>>
+    }
+  }
+  'shares.report': {
+    methods: ["GET","HEAD"]
+    pattern: '/share/report'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['report']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['report']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['report']>>>
+    }
+  }
+  'shares.pdf': {
+    methods: ["GET","HEAD"]
+    pattern: '/share/pdf'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['pdf']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['pdf']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['pdf']>>>
+    }
+  }
+  'tenancy.dashboard': {
+    methods: ["GET","HEAD"]
+    pattern: '/app/:tenantId/dashboard'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/planning_controller').default['dashboard']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/planning_controller').default['dashboard']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/planning_controller').default['dashboard']>>>
+    }
+  }
+  'interventions.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/app/:tenantId/interventions'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/interventions').planning)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/planning_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/planning_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/planning_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'shares.send': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/reports/:id/deliveries'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/reports').sendReport)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/reports').sendReport)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['send']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['send']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['send']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'shares.store': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/reports/:id/shares'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['store']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['store']>>>
+    }
+  }
+  'shares.revoke': {
+    methods: ["DELETE"]
+    pattern: '/app/:tenantId/shares/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['revoke']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['revoke']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/shares_controller').default['revoke']>>>
+    }
+  }
+  'publications.store': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/reports/:id/publish'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/reports').publishReport)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/reports').publishReport)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/publications_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/publications_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/publications_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'publications.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/app/:tenantId/reports/:id/versions'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/publications_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/publications_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/publications_controller').default['index']>>>
+    }
+  }
+  'publications.download': {
+    methods: ["GET","HEAD"]
+    pattern: '/app/:tenantId/reports/:id/versions/:versionId/pdf'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue; versionId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/publications_controller').default['download']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/publications_controller').default['download']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/publications_controller').default['download']>>>
+    }
+  }
+  'reports.update': {
+    methods: ["PUT"]
+    pattern: '/app/:tenantId/interventions/:id/report'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/reports').draftReport)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/reports').draftReport)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'reports.upload': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/interventions/:id/photos'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/reports').photoVersion)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/reports').photoVersion)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['upload']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['upload']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['upload']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'reports.photo': {
+    methods: ["GET","HEAD"]
+    pattern: '/app/:tenantId/interventions/:id/photos/:photoId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue; photoId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['photo']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['photo']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['photo']>>>
+    }
+  }
+  'reports.remove': {
+    methods: ["DELETE"]
+    pattern: '/app/:tenantId/interventions/:id/photos/:photoId'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/reports').photoVersion)>>
+      paramsTuple: [ParamValue, ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue; photoId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/reports').photoVersion)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['remove']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['remove']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['remove']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'interventions.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/app/:tenantId/interventions/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/interventions_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/interventions_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/interventions_controller').default['show']>>>
+    }
+  }
+  'interventions.status': {
+    methods: ["PATCH"]
+    pattern: '/app/:tenantId/interventions/:id/status'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/interventions').changeStatus)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/interventions').changeStatus)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/interventions_controller').default['status']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/interventions_controller').default['status']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/interventions_controller').default['status']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'publications.correct': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/reports/:id/corrections'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/reports').correctReport)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/reports').correctReport)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/publications_controller').default['correct']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/publications_controller').default['correct']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/publications_controller').default['correct']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'interventions.store': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/interventions'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/interventions').draft)>>
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/interventions').draft)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/interventions_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/interventions_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/interventions_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'interventions.update': {
+    methods: ["PATCH"]
+    pattern: '/app/:tenantId/interventions/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/interventions').schedule)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/interventions').schedule)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/interventions_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/interventions_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/interventions_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'tickets.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/app/:tenantId/tickets'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/tickets').ticketFilters)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tickets_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tickets_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tickets_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'tickets.store': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/tickets'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/tickets').newTicket)>>
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/tickets').newTicket)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tickets_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tickets_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tickets_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'tickets.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/app/:tenantId/tickets/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tickets_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tickets_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tickets_controller').default['show']>>>
+    }
+  }
+  'tickets.update': {
+    methods: ["PATCH"]
+    pattern: '/app/:tenantId/tickets/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/tickets').editTicket)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/tickets').editTicket)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tickets_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tickets_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tickets_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'tickets.status': {
+    methods: ["PATCH"]
+    pattern: '/app/:tenantId/tickets/:id/status'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/tickets').transition)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/tickets').transition)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/tickets_controller').default['status']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/tickets_controller').default['status']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/tickets_controller').default['status']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'customers.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/app/:tenantId/customers'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/customers').filters)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'customers.store': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/customers'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/customers').createCustomer)>>
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/customers').createCustomer)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'customers.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/app/:tenantId/customers/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['show']>>>
+    }
+  }
+  'customers.update': {
+    methods: ["PATCH"]
+    pattern: '/app/:tenantId/customers/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/customers').editCustomer)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/customers').editCustomer)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'customers.archive': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/customers/:id/archive'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/customers').changeArchive)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/customers').changeArchive)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['archive']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['archive']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['archive']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'customers.restore': {
+    methods: ["POST"]
+    pattern: '/app/:tenantId/customers/:id/restore'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/customers').changeArchive)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { tenantId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/customers').changeArchive)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['restore']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['restore']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/customers_controller').default['restore']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
 }

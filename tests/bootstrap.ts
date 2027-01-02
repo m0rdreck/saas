@@ -33,7 +33,21 @@ export const plugins: Config['plugins'] = [
  * The teardown functions are executed after all the tests
  */
 export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {
-  setup: [() => testUtils.db().migrate()],
+  setup: [
+    async () => {
+      const rollback = await testUtils.db().migrate()
+      return async () => {
+        try {
+          if (process.env.SAV_RESTORE_DRILL === '1') {
+            const { execFileSync } = await import('node:child_process')
+            execFileSync('bash', ['ops/restore-drill.sh'], { stdio: 'inherit' })
+          }
+        } finally {
+          await rollback?.()
+        }
+      }
+    },
+  ],
   teardown: [],
 }
 
@@ -42,7 +56,7 @@ export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {
  * Learn more - https://japa.dev/docs/test-suites#lifecycle-hooks
  */
 export const configureSuite: Config['configureSuite'] = (suite) => {
-  if (['browser', 'functional', 'e2e'].includes(suite.name)) {
+  if (['browser', 'functional', 'e2e', 'performance'].includes(suite.name)) {
     return suite.setup(() => testUtils.httpServer().start())
   }
 }

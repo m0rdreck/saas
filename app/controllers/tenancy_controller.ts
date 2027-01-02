@@ -4,13 +4,15 @@ import { transfer, create, invite, accept } from '#validators/tenancy'
 import product from '#config/product'
 import { audit, fail, resourceId } from '../core/tenancy/access.js'
 import {
-  changeTeam,
+  ownerTransaction,
+  memberTransaction,
   createWorkspace,
   issueInvitation,
   acceptInvitation,
 } from '../core/tenancy/team.js'
 
 function selected(ctx: HttpContext, id: string) {
+  ctx.inertia.clearHistory()
   ctx.session.put('lastTenantId', id)
   return ctx.response.redirect(`/app/${id}/dashboard`)
 }
@@ -43,14 +45,6 @@ export default class TenancyController {
   }
   async select(ctx: HttpContext) {
     return selected(ctx, ctx.membership.tenantId)
-  }
-  async dashboard({ membership, inertia }: HttpContext) {
-    const tenant = await db
-      .from('tenants')
-      .where('id', membership.tenantId)
-      .select('name', 'id')
-      .firstOrFail()
-    return inertia.render('workspace', { tenant, role: membership.role })
   }
   async members({ membership, inertia }: HttpContext) {
     const id = membership.tenantId
@@ -85,17 +79,22 @@ export default class TenancyController {
   }
   async revoke(ctx: HttpContext) {
     const id = resourceId(ctx.params.id)
-    await changeTeam(ctx, async (trx, actor) => {
-      const row = await trx.from('invitations').where({ tenant_id: actor.tenantId, id }).first()
-      if (!row) fail(404, 'Invitation introuvable.')
-      if (row.status !== 'pending' || row.expires_at <= new Date())
-        fail(409, 'Invitation indisponible.')
-      await trx
-        .from('invitations')
-        .where({ tenant_id: actor.tenantId, id })
-        .update({ status: 'revoked' })
-      await audit(trx, actor, ctx, 'invitation.revoked', id)
-    })
+    await memberTransaction(
+      ctx,
+      async (trx, actor) => {
+        const row = await trx.from('invitations').where({ tenant_id: actor.tenantId, id }).first()
+        if (!row) fail(404, 'Invitation introuvable.')
+        if (row.status !== 'pending' || row.expires_at <= new Date())
+          fail(409, 'Invitation indisponible.')
+        await trx
+          .from('invitations')
+          .where({ tenant_id: actor.tenantId, id })
+          .update({ status: 'revoked' })
+        await audit(trx, actor, ctx, 'invitation.revoked', id)
+      },
+      true,
+      'revoke'
+    )
     return team(ctx)
   }
   async accept(ctx: HttpContext) {
@@ -108,7 +107,7 @@ export default class TenancyController {
     const { password } = await ctx.request.validateUsing(transfer)
     const user = ctx.auth.getUserOrFail()
     if (!(await user.verifyPassword(password))) fail(403, 'Mot de passe incorrect.')
-    await changeTeam(ctx, async (trx, actor) => {
+    await ownerTransaction(ctx, async (trx, actor) => {
       const current = await trx.from('users').where('id', actor.userId).forUpdate().firstOrFail()
       if (current.disabled_at || current.session_version !== user.sessionVersion)
         fail(403, 'Reconnectez-vous.')
@@ -138,7 +137,7 @@ export default class TenancyController {
   }
   async disable(ctx: HttpContext) {
     const id = resourceId(ctx.params.id)
-    await changeTeam(ctx, async (trx, actor) => {
+    await ownerTransaction(ctx, async (trx, actor) => {
       const active = () =>
         trx.from('memberships').where({ tenant_id: actor.tenantId, status: 'active' })
       const member = await active().where('id', id).first()

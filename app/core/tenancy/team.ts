@@ -1,3 +1,4 @@
+import { writablePlan } from '../entitlements/quota.js'
 import { createHash, randomBytes } from 'node:crypto'
 import { uuidv7 } from 'uuidv7'
 import type { HttpContext } from '@adonisjs/core/http'
@@ -48,28 +49,32 @@ async function lockWorkspace(trx: Tx, tenantId: string) {
     .first()
   if (!tenant) fail(404, 'Espace introuvable.')
 }
-export async function changeTeam<T>(
+export async function ownerTransaction<T>(
   ctx: HttpContext,
   action: (trx: Tx, actor: Membership) => Promise<T>
+) {
+  return memberTransaction(ctx, action, true)
+}
+export async function memberTransaction<T>(
+  ctx: HttpContext,
+  action: (trx: Tx, actor: Membership) => Promise<T>,
+  owner = false,
+  operation: 'write' | 'revoke' | 'billing' | 'privacy' = 'write'
 ) {
   return db.transaction(async (trx) => {
     const id = ctx.membership.tenantId
     await lockWorkspace(trx, id)
-    const actor = await resolveMember(trx, ctx.auth.getUserOrFail(), id, true)
+    const actor = await resolveMember(trx, ctx.auth.getUserOrFail(), id, owner)
+    if (operation === 'write') await writablePlan(trx, id)
     return action(trx, actor)
   })
 }
 
 type Plans = Record<string, { limits: { activeMembers: number } }>
 async function checkSeats(trx: Tx, tenantId: string, plans: Plans, additional: number) {
-  const sub = await trx.from('subscriptions').where('tenant_id', tenantId).forUpdate().first()
-  const plan = sub && plans[sub.plan_key]
-  if (
-    !plan ||
-    !['trial', 'active', 'grace'].includes(sub.state) ||
-    (sub.state === 'trial' && !(sub.trial_end > new Date()))
-  )
-    fail(403, 'Abonnement inactif.')
+  const key = await writablePlan(trx, tenantId)
+  const plan = plans[key]
+  if (!plan) fail(403, 'Offre inconnue.')
   const active = await trx
     .from('memberships')
     .where({ tenant_id: tenantId, status: 'active' })
@@ -91,7 +96,7 @@ export async function issueInvitation(
   input: { email: string } | { id: string }
 ) {
   const token = randomBytes(32).toString('base64url')
-  const invitation = await changeTeam(ctx, async (trx, actor) => {
+  const invitation = await ownerTransaction(ctx, async (trx, actor) => {
     const tenantId = actor.tenantId
     const invitations = () => trx.from('invitations').where('tenant_id', tenantId)
     await invitations()

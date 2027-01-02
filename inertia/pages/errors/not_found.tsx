@@ -9,13 +9,8 @@ export default function NotFound() {
             <span className="dot" /> 404
           </span>
         </div>
-        <div className="pc-lead">
-          <span>Not found.</span>
-          <em>That route hasn&apos;t been built yet.</em>
-        </div>
-        <p className="pc-para">
-          The page you tried to reach doesn&apos;t exist. Check the URL or head back home.
-        </p>
+        <h1 className="pc-lead">Page introuvable</h1>
+        <p className="pc-para">Vérifiez l’adresse ou revenez à l’accueil.</p>
       </article>
     </div>
   )

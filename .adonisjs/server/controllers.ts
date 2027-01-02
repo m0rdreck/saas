@@ -4,8 +4,17 @@
  */
 
 export const controllers = {
+  Billing: () => import('#controllers/billing_controller'),
+  Customers: () => import('#controllers/customers_controller'),
   Identity: () => import('#controllers/identity_controller'),
+  Interventions: () => import('#controllers/interventions_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
+  Planning: () => import('#controllers/planning_controller'),
+  Publications: () => import('#controllers/publications_controller'),
+  Reports: () => import('#controllers/reports_controller'),
   Session: () => import('#controllers/session_controller'),
+  Settings: () => import('#controllers/settings_controller'),
+  Shares: () => import('#controllers/shares_controller'),
   Tenancy: () => import('#controllers/tenancy_controller'),
+  Tickets: () => import('#controllers/tickets_controller'),
 }
