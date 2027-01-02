@@ -9,6 +9,18 @@ declare module '@adonisjs/core/http' {
   }
 }
 
+function hasTenantField(...pending: unknown[]) {
+  while (pending.length) {
+    const value = pending.pop()
+    if (!value || typeof value !== 'object') continue
+    for (const [key, child] of Object.entries(value)) {
+      if (key === 'tenantId' || key === 'tenant_id') return true
+      if (child && typeof child === 'object') pending.push(child)
+    }
+  }
+  return false
+}
+
 export default class TenantMiddleware {
   async handle(ctx: HttpContext, next: NextFn, options: { owner?: boolean } = {}) {
     const id = resourceId(ctx.params.tenantId)
@@ -19,7 +31,8 @@ export default class TenantMiddleware {
       options.owner
     )
     const { request } = ctx
-    if (request.header('x-tenant-id') && request.header('x-tenant-id') !== id)
+    const header = request.headers()['x-tenant-id']
+    if ((header !== undefined && header !== id) || hasTenantField(request.body(), request.qs()))
       fail(422, 'Espace incohérent.')
     return next()
   }

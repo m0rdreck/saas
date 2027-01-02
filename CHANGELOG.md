@@ -4,6 +4,11 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ## [Non publié]
 
+### 2026-12-31 — T04 · Isolation des organisations
+
+- Rejet des identifiants tenant dans le corps et la query, y compris imbriqués. Un en-tête X-Tenant-ID présent doit correspondre exactement à la route, même si sa valeur est vide. Vérification des rôles entre onglets, révocation immédiate et clés étrangères composites des invitations et de l’audit.
+- Les conflits de version des fiches seront testés avec les premières ressources modifiables en T05.
+
 ### 2026-12-31 — T03 · Organisations et équipe (US03–05)
 
 - Création transactionnelle de l’organisation, du propriétaire, de l’essai et de l’audit. La dernière sélection est mémorisée en session, les droits sont relus sur la route.
