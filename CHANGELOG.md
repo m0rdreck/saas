@@ -4,6 +4,12 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ## [Non publié]
 
+### 2027-01-02 — T16 · Installation mobile et galerie (US20, NEG-20.05)
+
+- La page Mes organisations explique comment ajouter l’application à l’écran d’accueil sur iPhone, iPad et Android. Les consignes restent facultatives et rappellent que l’enregistrement nécessite une connexion.
+- Le formulaire du rapport précise comment choisir une image de la galerie sans caméra et convertir une photo HEIC en JPEG.
+- La recette à 360 px vérifie l’ouverture et la fermeture de l’aide au clavier, la largeur de la page et la sélection de fichiers sans caméra imposée. Un autre test vérifie le manifeste, les dimensions des icônes et le retrait ciblé d’un ancien cache à l’activation du service worker. L’installation sur appareil physique reste à vérifier.
+
 ### 2027-01-02 — T05 · Logo privé de l’entreprise (US06, NEG-06, NEG-14.08)
 
 - Le propriétaire peut déposer, remplacer ou retirer son logo dans Mon entreprise. Le tableau de bord propriétaire affiche le logo actuel. Le serveur vérifie le contenu et le type déclaré, normalise en JPEG et décompte les octets du quota de stockage.

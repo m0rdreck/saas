@@ -34,6 +34,23 @@ export default function Dashboard({ spaces }: { spaces: Space[] }) {
             </div>
           )}
         </Form>
+        <details className="panel">
+          <summary>Installer sur mon téléphone</summary>
+          <div className="auth__form">
+            <p>
+              <strong>iPhone ou iPad</strong> · Dans Safari, ouvrez le menu de partage, puis
+              choisissez « Sur l’écran d’accueil » et « Ajouter ».
+            </p>
+            <p>
+              <strong>Android</strong> · Dans Chrome, ouvrez le menu ⋮ et choisissez « Ajouter à
+              l’écran d’accueil » ou « Installer l’application ». Confirmez le choix proposé.
+            </p>
+            <p className="section__description">
+              Si l’option manque, vous pouvez continuer dans le navigateur. Une connexion reste
+              nécessaire pour enregistrer vos modifications.
+            </p>
+          </div>
+        </details>
       </div>
     </Page>
   )

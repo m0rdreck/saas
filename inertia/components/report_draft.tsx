@@ -161,9 +161,19 @@ export default function ReportDraft({
               {version}
               <label>
                 JPEG, PNG ou WebP · 10 Mo maximum
-                <input type="file" name="photo" required accept="image/jpeg,image/png,image/webp" />
+                <input
+                  type="file"
+                  name="photo"
+                  aria-describedby="photo-help"
+                  required
+                  accept="image/jpeg,image/png,image/webp"
+                />
               </label>
               <span role="alert">{Object.values(errors).join(' ')}</span>
+              <p id="photo-help" className="section__description">
+                Sans accès à l’appareil photo, choisissez une photo de la galerie. Pour une image
+                HEIC, exportez une copie en JPEG avant l’envoi.
+              </p>
               <button disabled={processing} className="btn btn--secondary">
                 {processing ? 'Envoi en cours…' : 'Ajouter la photo'}
               </button>

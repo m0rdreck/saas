@@ -61,6 +61,15 @@ test('T02 verifies email in the waiting tab, logs out, resets and logs in', asyn
     await page.locator('#password').fill('Example-test-two')
     await page.locator('button[type=submit]').click()
     await page.waitForURL('**/app')
+    const help = page.getByText('Installer sur mon téléphone', { exact: true })
+    await help.focus()
+    await page.keyboard.press('Enter')
+    await page.getByText(/Dans Safari/).waitFor()
+    await page.getByText(/Dans Chrome/).waitFor()
+    await page.getByText(/continuer dans le navigateur/).waitFor()
+    assert.isAtMost(await page.evaluate<number>('document.documentElement.scrollWidth'), 360)
+    await page.keyboard.press('Enter')
+    await page.getByText(/Dans Safari/).waitFor({ state: 'hidden' })
   } finally {
     mail.restore()
   }
