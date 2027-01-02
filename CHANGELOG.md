@@ -4,6 +4,12 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ## [Non publié]
 
+### 2027-01-02 — T22 · Contrôle de l’interface
+
+- La notification distingue le premier démarrage et la réouverture selon l’état verrouillé en transaction. Les tests vérifient les messages de démarrage, de clôture et de réouverture.
+- À 360 px, le bouton de transfert de propriété accepte une adresse longue sur plusieurs lignes. Les tests contrôlent la largeur du tableau de bord et du formulaire de transfert ouvert.
+- Les badges secondaires utilisent une couleur plus contrastée. L’alerte de quota se déclenche à 90 % sans arrondi préalable.
+
 ### 2027-01-02 — UI · upgrade ciblé (branche `feat/ui-tailwind`)
 
 - Notifications : le flash `success` était absent de la plupart des mutations (seules invitation et erreurs en posaient). Ajout d’un flash sur création/mise à jour/archivage client, création/édition/changement d’état ticket, création d’organisation, révocation/acceptation/transfert/désactivation membre, paramètres entreprise, demandes export/effacement, création/planning/état intervention, brouillon et photos de rapport. Le `<Toaster>` sonner existant les affiche ; vérifié en live.

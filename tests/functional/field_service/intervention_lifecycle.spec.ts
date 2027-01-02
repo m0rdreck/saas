@@ -56,6 +56,8 @@ test('US09/10/12 : ticket actif, heure Paris, double démarrage, correction, ré
   assert.sameMembers(concurrent, [302, 409])
   assert.equal(await change(status, { status: 'cancelled', reason: 'Test', version: 3 }), 409)
   assert.equal(await change(status, { status: 'completed', version: 3 }), 302)
+  const ended = await b.visit(path)
+  assert.equal(JSON.parse(ended.body).flash.success, 'Intervention terminée.')
   const scope = { tenant_id: tenantId, id: path.split('/').at(-1)! }
   const completed = await db.from('interventions').where(scope).firstOrFail()
   assert.equal(completed.planned_start.toISOString(), '2027-01-02T08:00:00.000Z')
@@ -66,6 +68,8 @@ test('US09/10/12 : ticket actif, heure Paris, double démarrage, correction, ré
   assert.equal(await change(path, { actualStart, version: 4, reason: 'Rectification' }), 302)
   assert.equal(await change(status, { status: 'in_progress', version: 5 }), 422)
   assert.equal(await change(status, { status: 'in_progress', version: 5, reason: 'Reprise' }), 302)
+  const reopened = await b.visit(path)
+  assert.equal(JSON.parse(reopened.body).flash.success, 'Intervention rouverte.')
   assert.equal(await change(ticketStatus, { status: 'closed', version: 3 }), 409)
   assert.equal(await change(status, { status: 'completed', version: 6 }), 302)
   assert.equal(await change(ticketStatus, { status: 'closed', version: 3 }), 302)

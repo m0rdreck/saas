@@ -5,6 +5,10 @@ Relevé du 2 janvier 2027, à partir d'une passe de QA visuelle sur l'app locale
 system cohérent basé sur un template Tailwind. Ne touche pas au back ni aux
 contrats ; c'est un chantier front (`inertia/`).
 
+## État après revue T22
+
+Les propositions ci-dessous décrivent le relevé initial. Le projet conserve les composants React et les styles existants. Les quatre commits de la branche `feat/ui-tailwind` incluent aussi les notifications de succès émises par les contrôleurs. La revue a vérifié les parcours Chromium à 360 px et les couleurs calculées des badges et boutons dans les deux thèmes. Le contraste du badge secondaire clair est passé de 4,35 à 12,06 pour 1. La recette sur appareils physiques reste à effectuer.
+
 ## Cause racine
 L'app n'a **pas de design system**. Les pages utilisent des `<input>`,
 `<select>`, `<textarea>`, `<button>` natifs non stylés, avec **deux layouts de

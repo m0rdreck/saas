@@ -13,7 +13,7 @@ function Meter({
   max: number
   text?: string
 }) {
-  const pct = max > 0 ? Math.min(100, Math.round((used / max) * 100)) : 0
+  const pct = max > 0 ? Math.min(100, (used / max) * 100) : 0
   return (
     <div className="meter">
       <div className="meter__top">

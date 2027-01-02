@@ -223,7 +223,7 @@ export default class InterventionsController {
   async status(ctx: HttpContext) {
     const id = resourceId(ctx.params.id)
     const { version, status, reason } = await ctx.request.validateUsing(changeStatus)
-    await memberTransaction(ctx, async (trx, actor) => {
+    const previousStatus = await memberTransaction(ctx, async (trx, actor) => {
       const row: Visit | null = await visible(trx, actor).where('id', id).forUpdate().first()
       if (!row || !(await new Bouncer(ctx.auth.getUserOrFail()).allows(execute, actor, row)))
         fail(404, 'Intervention introuvable.')
@@ -242,14 +242,15 @@ export default class InterventionsController {
         .where({ tenant_id: actor.tenantId, id })
         .update({ ...fields, version: version + 1, updated_at: new Date() })
       await record(trx, ctx, actor, id, status, reason)
+      return row.status
     })
-    const labels: Record<string, string> = {
-      in_progress: 'Intervention démarrée.',
+    const labels = {
+      in_progress:
+        previousStatus === 'completed' ? 'Intervention rouverte.' : 'Intervention démarrée.',
       completed: 'Intervention terminée.',
-      planned: 'Intervention rouverte.',
       cancelled: 'Intervention annulée.',
     }
-    ctx.session.flash('success', labels[status] ?? 'Intervention mise à jour.')
+    ctx.session.flash('success', labels[status])
     return redirect(ctx, id)
   }
 }

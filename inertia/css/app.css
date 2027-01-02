@@ -1031,7 +1031,7 @@ input {
   border-color: color-mix(in oklab, var(--ok) 30%, var(--line-2));
 }
 .badge--muted {
-  color: var(--muted);
+  color: var(--ink-2);
 }
 .badge--sm {
   height: 22px;
@@ -1078,6 +1078,14 @@ input {
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+
+.roster__actions details .btn {
+  height: auto;
+  min-height: 38px;
+  padding-block: 9px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* --- danger zone (privacy / destructive actions) --- */
