@@ -24,6 +24,7 @@ npm run typecheck
 npm run lint
 SAV_RESTORE_DRILL=1 bash ops/test-local.sh
 SAV_PERFORMANCE=1 bash ops/test-local.sh
+bash ops/test-local.sh mailpit
 bash ops/test-local.sh starter
 npm run build
 ```
@@ -35,6 +36,8 @@ npx playwright install firefox webkit
 bash ops/test-local.sh firefox
 bash ops/test-local.sh webkit
 ```
+
+Le scénario `mailpit` démarre un conteneur temporaire sur deux ports locaux libres et vérifie les liens reçus pour la confirmation du compte, l’invitation, la réinitialisation et le rapport privé.
 
 Chaque exécution du script crée exclusivement sa propre base PostgreSQL puis la retire. La restauration utilise une deuxième base et les objets privés fictifs créés par la suite complète. L’essai de charge utilise 100 organisations, 2 000 clients et 10 sessions. Le code du starter est copié dans un répertoire neuf et testé après une installation indépendante.
 

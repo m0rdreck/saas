@@ -10,6 +10,21 @@ Utiliser des données fictives, un hôte de staging dédié et des identifiants 
 4. Appeler `node ace ops:check` toutes les minutes. Raccorder le code de sortie non nul et l’absence de signal à une alerte externe. La commande surveille HTTP, PostgreSQL, les traitements en attente depuis plus de dix minutes, les échecs récents et le disque local sous 10 % libres. Ajouter côté fournisseur une alerte stockage et une sonde HTTPS indépendante. Vérifier la réception des alertes en staging. Voir [ADR-0005](../../docs/decisions/ADR-0005-recette-pilote.md) pour le budget mensuel.
 5. Contrôler l’isolation avec deux organisations, la désactivation d’un technicien, l’envoi SMTP de test, la photo, la publication, la révocation et les retours arrière sur les navigateurs de référence. Fermer l’accès en cas de fuite ou de reprise incohérente. Conserver les preuves datées et sans données personnelles.
 
+## Recette locale du 2 janvier 2027
+
+Révision `381eaa8`, Node 24, PostgreSQL 17 et stockage local. Les essais utilisent exclusivement des données fictives. Les commandes de reproduction figurent dans le [README](../../README.md).
+
+| N-04 · Opération | Mesures | P95 local | Cible |
+|---|---:|---:|---:|
+| Connexion | 10 | 255 ms | < 500 ms |
+| Liste des clients | 100 | 61 ms | < 500 ms |
+| Fiche intervention | 100 | 78 ms | < 500 ms |
+| Clôture | 10 | 56 ms | < 500 ms |
+
+L’essai couvre 100 organisations, 2 000 clients et 10 sessions concurrentes. Pour la connexion et la clôture, le rang retenu est le maximum des dix mesures. Une publication avec dix photos a pris 7,862 s, délai du relais compris, pour une cible inférieure à 30 s. Refaire les mesures en staging avec HTTPS et stockage privé distant.
+
+SVC-04 a vérifié la réception dans Mailpit de la confirmation du compte, de l’invitation, de la réinitialisation et du lien de rapport. Le lecteur a échangé le lien et téléchargé le PDF privé. La délivrabilité externe et les contrôles TLS, SPF, DKIM et DMARC restent à vérifier en staging.
+
 ## Sauvegarde et reprise
 
 Tous les jours, sauvegarder PostgreSQL et les versions d’objets privés cohérentes avec le même point de reprise. Chiffrer avant transfert hors machine, protéger les clés séparément, valider le manifeste et conserver la dernière sauvegarde valide en cas d’échec. Alerter sur l’échec, l’absence ou l’âge supérieur à 24 heures. Restreindre la lecture et la suppression au compte de sauvegarde approprié. Le rôle applicatif ne doit disposer d’aucun droit sur les sauvegardes.
