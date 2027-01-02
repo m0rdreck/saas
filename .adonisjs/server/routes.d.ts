@@ -31,6 +31,7 @@ export type ScannedRoutes = {
     'settings.request_export': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'settings.request_erasure': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'settings.show': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'settings.logo': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'settings.update': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'tenancy.members': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'team.invitations': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
@@ -84,6 +85,7 @@ export type ScannedRoutes = {
     'dashboard': { paramsTuple?: []; params?: {} }
     'invite.form': { paramsTuple?: []; params?: {} }
     'settings.show': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'settings.logo': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'tenancy.members': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'team.invitations': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'shares.landing': { paramsTuple?: []; params?: {} }
@@ -112,6 +114,7 @@ export type ScannedRoutes = {
     'dashboard': { paramsTuple?: []; params?: {} }
     'invite.form': { paramsTuple?: []; params?: {} }
     'settings.show': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'settings.logo': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'tenancy.members': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'team.invitations': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'shares.landing': { paramsTuple?: []; params?: {} }

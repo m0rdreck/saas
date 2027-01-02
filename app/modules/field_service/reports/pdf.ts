@@ -95,8 +95,13 @@ function body(doc: PDFKit.PDFDocument, value: string | null | undefined): void {
   })
 }
 
-function documentTitle(doc: PDFKit.PDFDocument, snapshot: Snapshot): void {
-  const width = contentWidth(doc)
+function documentTitle(doc: PDFKit.PDFDocument, snapshot: Snapshot, logo?: Buffer): void {
+  const width = contentWidth(doc) - (logo ? 104 : 0)
+  if (logo)
+    doc.image(logo, doc.page.margins.left + width + 8, doc.page.margins.top, {
+      fit: [96, 42],
+      align: 'right',
+    })
   const { company } = snapshot
   doc.font('Helvetica-Bold').fontSize(20).fillColor('#111111')
   doc.text(filled(company.name), doc.page.margins.left, doc.page.margins.top, { width })
@@ -218,7 +223,11 @@ function footers(doc: PDFKit.PDFDocument, snapshot: Snapshot): void {
   }
 }
 
-export async function renderPdf(snapshot: Snapshot, photos: Photo[]): Promise<Buffer> {
+export async function renderPdf(
+  snapshot: Snapshot,
+  photos: Photo[],
+  logo?: Buffer
+): Promise<Buffer> {
   const issued = DateTime.fromISO(snapshot.issuedAt, { zone: 'utc' })
   const stamp = issued.isValid ? issued.toJSDate() : new Date(0)
 
@@ -259,7 +268,7 @@ export async function renderPdf(snapshot: Snapshot, photos: Photo[]): Promise<Bu
     doc.on('error', (error: Error) => settle(error))
 
     try {
-      documentTitle(doc, snapshot)
+      documentTitle(doc, snapshot, logo)
       parties(doc, snapshot)
       intervention(doc, snapshot)
       report(doc, snapshot)

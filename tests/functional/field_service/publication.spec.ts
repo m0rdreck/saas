@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import { exerciseSmtp } from './smtp_fixture.js'
 import mail from '@adonisjs/mail/services/main'
 import { deliver } from '../../../app/modules/field_service/reports/delivery.js'
@@ -67,6 +68,15 @@ test('US14/15 : worker PostgreSQL, publication unique, données figées, échec 
   const denied = await publish(input)
   assert.equal(denied.status, 409)
   await patch(path + '/status', { version: 3, status: 'completed' })
+  const logo = await sharp({ create: { width: 64, height: 32, channels: 3, background: 'blue' } })
+    .png()
+    .toBuffer()
+  const profile = new FormData()
+  profile.set('name', 'Atelier initial')
+  profile.set('version', '1')
+  profile.set('logo', new Blob([new Uint8Array(logo)], { type: 'image/png' }), 'logo.png')
+  const branded = await b.visit(root + '/settings', profile, true, {}, 'PATCH')
+  assert.equal(branded.status, 302, branded.body)
   const [one, two] = await Promise.all([publish(input), publish(input)])
   assert.equal(one.status, 202)
   assert.equal(two.status, 202)
@@ -80,6 +90,14 @@ test('US14/15 : worker PostgreSQL, publication unique, données figées, échec 
       .firstOrFail()
   const pending = await version(id)
   assert.equal(pending.status, 'generating')
+  assert.isString(pending.logo_file_id)
+  const removed = await patch(root + '/settings', {
+    name: 'Nouvelle identité',
+    version: 2,
+    removeLogo: 'yes',
+  })
+  assert.equal(removed.status, 302)
+  const originalLogo = await readPrivate(tenantId, pending.logo_file_id)
   assert.notInclude(JSON.stringify(pending.immutable_snapshot), 'SECRET')
   const hidden = await b.visit(url + '/versions/' + id + '/pdf')
   assert.equal(hidden.status, 404)
@@ -116,6 +134,8 @@ test('US14/15 : worker PostgreSQL, publication unique, données figées, échec 
   assert.equal(published.status, 'published')
   assert.equal(published.immutable_snapshot.customer.name, 'Client initial')
   const pdf = await readPrivate(tenantId, published.pdf_file_id)
+  assert.isTrue(pdf.includes(originalLogo))
+  assert.equal(published.immutable_snapshot.company.name, 'Atelier initial')
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-')
   assert.equal(checksum(pdf), published.checksum)
   assert.lengthOf(pdf.toString('latin1').match(/\/Type \/Page\b/g) ?? [], 1)
@@ -222,6 +242,9 @@ test('US14/15 : worker PostgreSQL, publication unique, données figées, échec 
   const updated = await version(nextId)
   assert.equal(updated.status, 'published')
   assert.notEqual(updated.checksum, published.checksum)
+  assert.isNull(updated.logo_file_id)
+  const revised = await readPrivate(tenantId, updated.pdf_file_id)
+  assert.isFalse(revised.includes(originalLogo))
   const obsolete = await reader.visit('/share/pdf')
   assert.equal(obsolete.status, 404)
   const link = await db
@@ -356,7 +379,7 @@ test('US14/15 : worker PostgreSQL, publication unique, données figées, échec 
     .firstOrFail()
   assert.equal(
     Number(storage.used),
-    files.reduce((n, f) => n + Number(f.bytes), 0)
+    files.reduce((n, f) => n + Number(f.bytes), originalLogo.length)
   )
   assert.equal(Number(storage.reserved), 0)
 })

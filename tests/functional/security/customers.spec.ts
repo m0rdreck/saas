@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import { test } from '@japa/runner'
 import { randomUUID } from 'node:crypto'
 import { DateTime } from 'luxon'
@@ -96,6 +97,81 @@ test.group('T05 customers & settings isolation', (group) => {
       mail.restore()
       await db.from('rate_limits').whereLike('key', '%identity:%').delete()
     }
+  })
+
+  test('NEG-06 : logo privé, validation, version, FK et retrait', async ({ assert }) => {
+    const fake = mail.fake()
+    const owner = await authed(await verifiedUser())
+    const a = await createTenant(owner)
+    const tech = await technicianOf(fake, owner, a)
+    const other = await authed(await verifiedUser())
+    const b = await createTenant(other)
+    const url = '/app/' + a + '/settings'
+    const logo = url + '/logo'
+    const image = await sharp({ create: { width: 40, height: 30, channels: 3, background: 'red' } })
+      .png()
+      .toBuffer()
+    const upload = (bytes: Uint8Array, type: string, version = 1) => {
+      const body = new FormData()
+      body.set('name', 'Atelier')
+      body.set('version', String(version))
+      body.set('logo', new Blob([new Uint8Array(bytes)], { type }), 'logo.png')
+      return owner.visit(url, body, true, {}, 'PATCH')
+    }
+    assert.equal(await status(owner.visit(logo)), 404)
+    assert.equal(await status(upload(image, 'image/jpeg')), 422)
+    assert.equal(await status(upload(Buffer.from('<svg/>'), 'image/svg+xml')), 422)
+    assert.equal(await status(upload(Buffer.from('invalid'), 'image/png')), 422)
+    assert.equal(
+      await status(patch(owner, url, { name: 'X', version: 1, logo: 'https://example.test/x' })),
+      422
+    )
+    assert.equal(await tenantVersion(a), 1)
+    assert.equal(await status(upload(image, 'image/png')), 302)
+    const output = await owner.visit(logo)
+    assert.equal(output.status, 200)
+    assert.equal(output.headers.get('content-type'), 'image/jpeg')
+    assert.include(output.headers.get('cache-control'), 'no-store')
+    assert.equal(await status(tech.visit(logo)), 403)
+    assert.equal(await status(other.visit(logo)), 404)
+    assert.equal(await status(upload(image, 'image/png')), 409)
+    const row = await db.from('tenants').where('id', a).firstOrFail()
+    assert.isString(row.logo_file_id)
+    const profile = await owner.visit(url)
+    assert.notInclude(profile.body, row.logo_file_id)
+    const invalid = await patch(tech, url, { name: 'Pirate', version: 2, removeLogo: 'yes' })
+    assert.equal(invalid.status, 403)
+    assert.equal(
+      await status(
+        patch(other, '/app/' + b + '/settings', {
+          name: 'X',
+          version: 1,
+          logo_file_id: row.logo_file_id,
+        })
+      ),
+      404
+    )
+    await assert.rejects(async () => {
+      await db.from('tenants').where('id', b).update({ logo_file_id: row.logo_file_id })
+    }, /tenant_logo_fk/)
+    const concurrent = await Promise.all([
+      upload(image, 'image/png', 2),
+      upload(image, 'image/png', 2),
+    ])
+    assert.sameMembers(
+      concurrent.map((r) => r.status),
+      [302, 409]
+    )
+    const current = await db.from('files').where('tenant_id', a)
+    assert.lengthOf(current, 1)
+    assert.notEqual(current[0].id, row.logo_file_id)
+    assert.equal(
+      await status(patch(owner, url, { name: 'Atelier', version: 3, removeLogo: 'yes' })),
+      302
+    )
+    assert.equal(await status(owner.visit(logo)), 404)
+    const files = await db.from('files').where('tenant_id', a)
+    assert.lengthOf(files, 0)
   })
 
   test('US06/US07 : parcours owner autorisé sur ses clients et paramètres', async ({ assert }) => {

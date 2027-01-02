@@ -9,5 +9,6 @@ export const settings = vine.create({
   contact_email: emailField(),
   contact_phone: textField(32),
   address: textField(500),
+  removeLogo: vine.literal('yes').optional(),
   version: version(),
 })

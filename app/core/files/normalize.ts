@@ -1,3 +1,5 @@
+import type { HttpContext } from '@adonisjs/core/http'
+import { readFile } from 'node:fs/promises'
 import sharp from 'sharp'
 import { fail } from '../tenancy/access.js'
 type Limits = {
@@ -28,4 +30,16 @@ export async function normalizePhoto(data: Buffer, mime: string, limits: Limits)
   } catch {
     fail(422, 'Photo illisible, trop grande ou de format incorrect.')
   }
+}
+
+export async function uploadedImage(
+  request: HttpContext['request'],
+  field: string,
+  limits: Limits
+) {
+  const files = request.files(field)
+  const file = files[0]
+  if (files.length !== 1 || !file?.tmpPath || !file.isValid) fail(422, 'Choisissez une image.')
+  if (file.size > limits.maxBytesPerFile) fail(413, 'Image trop volumineuse.')
+  return normalizePhoto(await readFile(file.tmpPath), String(file.headers['content-type']), limits)
 }

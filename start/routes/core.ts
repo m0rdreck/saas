@@ -41,6 +41,7 @@ export function registerCoreRoutes() {
             .post('/erasure', [controllers.Settings, 'requestErasure'])
             .use(fields('erasure', 'confirmed'))
           router.get('/settings', [controllers.Settings, 'show'])
+          router.get('/settings/logo', [controllers.Settings, 'logo'])
           router.patch('/settings', [controllers.Settings, 'update'])
           router.get('/members', [team, 'members'])
           router.get('/invitations', [team, 'members']).as('team.invitations')

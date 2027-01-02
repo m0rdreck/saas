@@ -1,12 +1,11 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
 import { uuidv7 } from 'uuidv7'
-import { readFile } from 'node:fs/promises'
 import product from '#config/product'
 import { draftReport, photoVersion } from '#validators/reports'
 import { memberTransaction } from '../core/tenancy/team.js'
 import { fail, resourceId } from '../core/tenancy/access.js'
-import { normalizePhoto } from '../core/files/normalize.js'
+import { uploadedImage } from '../core/files/normalize.js'
 import { stage, put, ready, discard, readPrivate } from '../core/files/private.js'
 import { allowed, edit, save } from '../modules/field_service/reports/draft.js'
 
@@ -43,15 +42,7 @@ export default class ReportsController {
   async upload(ctx: HttpContext) {
     const { version } = await ctx.request.validateUsing(photoVersion)
     await allowed(db.connection(), ctx.membership, ctx)
-    const files = ctx.request.files('photo')
-    const file = files[0]
-    if (files.length !== 1 || !file?.tmpPath || !file.isValid) fail(422, 'Choisissez une photo.')
-    if (file.size > product.files.maxBytesPerFile) fail(413, 'Photo trop volumineuse.')
-    const bytes = await normalizePhoto(
-      await readFile(file.tmpPath),
-      String(file.headers['content-type']),
-      product.files
-    )
+    const bytes = await uploadedImage(ctx.request, 'photo', product.files)
     const pending = await memberTransaction(ctx, async (trx, actor) => {
       const { reportId, plan } = await edit(trx, actor, ctx, version)
       const count = await trx

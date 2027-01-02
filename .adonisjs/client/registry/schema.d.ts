@@ -359,6 +359,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['show']>>>
     }
   }
+  'settings.logo': {
+    methods: ["GET","HEAD"]
+    pattern: '/app/:tenantId/settings/logo'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { tenantId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['logo']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['logo']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['logo']>>>
+    }
+  }
   'settings.update': {
     methods: ["PATCH"]
     pattern: '/app/:tenantId/settings'

@@ -4,6 +4,12 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ## [Non publié]
 
+### 2027-01-02 — T05 · Logo privé de l’entreprise (US06, NEG-06, NEG-14.08)
+
+- Le propriétaire peut déposer, remplacer ou retirer son logo dans Mon entreprise. Le tableau de bord propriétaire affiche le logo actuel. Le serveur vérifie le contenu et le type déclaré, normalise en JPEG et décompte les octets du quota de stockage.
+- Les migrations 0016 et 0017 ajoutent des références facultatives avec clés étrangères composites. Les rapports existants restent sans logo. Une nouvelle version conserve la référence privée choisie à la demande de publication, même si le logo change avant le traitement.
+- Un logo remplacé sans utilisation dans une version est supprimé. Un logo référencé reste décompté, y compris si la génération échoue. Le retrait du logo courant ne modifie aucun PDF antérieur.
+
 ### 2027-01-02 — T04 · Sélection de l’organisation
 
 - Si l’en-tête X-Tenant-ID est présent, sa valeur doit correspondre exactement à l’organisation de la route. Les tests couvrent les valeurs vides et multiples ainsi que les identifiants imbriqués dans les demandes d’invitation.

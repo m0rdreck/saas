@@ -70,11 +70,21 @@ export async function publish(
   const scope = { tenant_id: tenantId, report_id: id }
   const last = await trx.from('report_versions').where(scope).max('revision as n').first()
   const revision = Number(last?.n ?? 0) + 1
-  const company = await trx
+  const { logo_file_id: logoId, ...company } = await trx
     .from('tenants')
     .where('id', tenantId)
-    .select('name', 'legal_name', 'address', 'contact_email', 'contact_phone')
+    .select('name', 'legal_name', 'address', 'contact_email', 'contact_phone', 'logo_file_id')
     .firstOrFail()
+  let logoBytes = 0
+  if (logoId) {
+    const [logo] = await trx
+      .from('files')
+      .where({ tenant_id: tenantId, id: logoId, state: 'ready', mime_type: 'image/jpeg' })
+      .update({ retained: true })
+      .returning('bytes')
+    if (!logo) fail(409, 'Logo indisponible.')
+    logoBytes = Number(logo.bytes)
+  }
   const customer = await trx
     .from('customers')
     .where({ tenant_id: tenantId, id: visit.customer_id })
@@ -129,7 +139,7 @@ export async function publish(
     feature: 'storage.bytes',
     period: 'lifetime',
     operation: versionId,
-    amount: 131072 + chosen.reduce((total, p) => total + Number(p.bytes), 0),
+    amount: 131072 + logoBytes + chosen.reduce((total, p) => total + Number(p.bytes), 0),
     limit: product.plans[key].limits.storageBytes,
   })
   await trx.table('report_versions').insert({
@@ -140,6 +150,7 @@ export async function publish(
     revision,
     draft_version: input.version,
     immutable_snapshot: snapshot,
+    logo_file_id: logoId,
     status: 'generating',
     correction_reason: report.correction_reason,
     first_publication: first,

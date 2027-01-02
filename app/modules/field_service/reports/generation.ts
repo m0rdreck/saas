@@ -74,7 +74,8 @@ export async function generate(event: Event) {
         caption: row.caption,
         bytes: await readPrivate(tenantId, row.file_id),
       })
-    const bytes = await renderPdf(v.immutable_snapshot, photos)
+    const logo = v.logo_file_id ? await readPrivate(tenantId, v.logo_file_id) : undefined
+    const bytes = await renderPdf(v.immutable_snapshot, photos, logo)
     const file = { id, tenantId, key: tenantId + '/' + id + '.pdf' }
     const mime = 'application/pdf'
     await put(file, bytes, mime)

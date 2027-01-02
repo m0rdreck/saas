@@ -23,3 +23,7 @@ Reconfirmer le périmètre, la demande et les obligations de conservation avec u
 Avant toute suppression autorisée, inscrire une référence de suppression dans un registre indépendant des sauvegardes, vérifier le tenant et l’inventaire, suspendre ses traitements, révoquer liens et sessions, puis traiter les objets privés et leurs versions, les données relationnelles et les copies temporaires. Préserver les comptes partagés avec d’autres organisations et les seules traces légalement requises. Contrôler les totaux du tenant voisin avant et après. Une interruption laisse la demande ouverte pour reprendre après rapprochement des objets et de la base.
 
 Après restauration isolée, réappliquer le registre de suppression, invalider sessions et liens et vérifier l’absence des objets supprimés avant toute réouverture. Toute divergence bloque la reprise. Aucune purge automatique par webhook.
+
+## Logos privés
+
+Le propriétaire peut retirer le logo courant dans Mon entreprise. Une version de rapport conserve la référence au logo sélectionné lors de sa création. Pour un effacement autorisé, recenser aussi les fichiers référencés par `tenants.logo_file_id` et `report_versions.logo_file_id` dans le périmètre de l’organisation. Inclure les versions en échec. Vérifier les obligations de conservation avant toute suppression. Le retrait dans le formulaire ne constitue pas un effacement des versions historiques.

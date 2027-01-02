@@ -170,6 +170,12 @@ const routes = {
     tokens: [[0,"app"],[1,"tenantId"],[0,"settings"]],
     types: placeholder as Registry['settings.show']['types'],
   },
+  'settings.logo': {
+    methods: ["GET","HEAD"],
+    pattern: '/app/:tenantId/settings/logo',
+    tokens: [[0,"app"],[1,"tenantId"],[0,"settings"],[0,"logo"]],
+    types: placeholder as Registry['settings.logo']['types'],
+  },
   'settings.update': {
     methods: ["PATCH"],
     pattern: '/app/:tenantId/settings',

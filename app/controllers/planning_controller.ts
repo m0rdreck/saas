@@ -63,7 +63,16 @@ async function allowances(tenantId: string) {
 }
 export default class PlanningController {
   async dashboard({ membership: actor, inertia }: HttpContext) {
-    const tenant = { id: actor.tenantId, name: actor.tenantName }
+    const brand =
+      actor.role === 'owner'
+        ? await db
+            .from('tenants')
+            .where('id', actor.tenantId)
+            .whereNotNull('logo_file_id')
+            .select('version')
+            .first()
+        : null
+    const tenant = { id: actor.tenantId, name: actor.tenantName, logoVersion: brand?.version }
     const [upcoming, inProgress, unpublished] = await Promise.all(
       ['upcoming', 'in_progress', 'unpublished'].map((status) => count(visits(actor, status)))
     )

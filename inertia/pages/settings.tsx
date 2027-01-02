@@ -9,7 +9,10 @@ const labels = {
   contact_phone: 'Téléphone',
   address: 'Adresse',
 }
-type Tenant = { id: string; version: number } & Record<keyof typeof labels, string | null>
+type Tenant = { id: string; version: number; hasLogo: boolean } & Record<
+  keyof typeof labels,
+  string | null
+>
 export default function Settings({ tenant, pending }: { tenant: Tenant; pending: string[] }) {
   const routeParams = { tenantId: tenant.id }
   return (
@@ -37,6 +40,27 @@ export default function Settings({ tenant, pending }: { tenant: Tenant; pending:
                 />
               </label>
             ))}
+            {tenant.hasLogo && (
+              <>
+                <img
+                  src={`/app/${tenant.id}/settings/logo?v=${tenant.version}`}
+                  alt="Logo actuel"
+                  style={{ maxWidth: '100%', maxHeight: 96 }}
+                />
+                <label>
+                  <input type="checkbox" name="removeLogo" value="yes" /> Retirer le logo
+                </label>
+              </>
+            )}
+            <label className="field">
+              Logo de l’entreprise (JPEG, PNG ou WebP, 10 Mo maximum)
+              <input
+                className="field__input"
+                type="file"
+                name="logo"
+                accept="image/jpeg,image/png,image/webp"
+              />
+            </label>
             <span role="alert">{Object.values(errors).join(' ')}</span>
             <button className="btn btn--primary" disabled={processing}>
               Enregistrer

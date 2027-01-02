@@ -50,6 +50,7 @@ export interface ApiDefinition {
     requestExport: typeof routes['settings.request_export']
     requestErasure: typeof routes['settings.request_erasure']
     show: typeof routes['settings.show']
+    logo: typeof routes['settings.logo']
     update: typeof routes['settings.update']
   }
   team: {

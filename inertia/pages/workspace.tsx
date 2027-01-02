@@ -37,7 +37,7 @@ export default function Workspace({
   tickets,
   allowances,
 }: {
-  tenant: { id: string; name: string }
+  tenant: { id: string; name: string; logoVersion?: number }
   role: string
   activity: { upcoming: number; inProgress: number; unpublished: number }
   allowances?: {
@@ -54,7 +54,19 @@ export default function Workspace({
   tickets?: { open: number; waiting: number }
 }) {
   return (
-    <Page title={tenant.name} description={role === 'owner' ? 'Propriétaire' : 'Technicien'}>
+    <Page
+      title={tenant.name}
+      actions={
+        tenant.logoVersion && (
+          <img
+            src={`/app/${tenant.id}/settings/logo?v=${tenant.logoVersion}`}
+            alt="Logo de l’entreprise"
+            style={{ width: 72, height: 48, objectFit: 'contain' }}
+          />
+        )
+      }
+      description={role === 'owner' ? 'Propriétaire' : 'Technicien'}
+    >
       <div className="planning-links">
         <Link
           className="btn btn--primary"

@@ -98,7 +98,7 @@ export class DataRequestSchema extends BaseModel {
 }
 
 export class FileSchema extends BaseModel {
-  static $columns = ['bytes', 'checksum', 'createdAt', 'createdByMembershipId', 'id', 'mimeType', 'state', 'storageKey', 'tenantId'] as const
+  static $columns = ['bytes', 'checksum', 'createdAt', 'createdByMembershipId', 'id', 'mimeType', 'retained', 'state', 'storageKey', 'tenantId'] as const
   $columns = FileSchema.$columns
   @column()
   declare bytes: bigint | number
@@ -112,6 +112,8 @@ export class FileSchema extends BaseModel {
   declare id: string
   @column()
   declare mimeType: string
+  @column()
+  declare retained: boolean
   @column()
   declare state: string
   @column()
@@ -436,7 +438,7 @@ export class ReportVersionPhotoSchema extends BaseModel {
 }
 
 export class ReportVersionSchema extends BaseModel {
-  static $columns = ['authorMembershipId', 'checksum', 'cleanedAt', 'correctionReason', 'createdAt', 'draftVersion', 'firstPublication', 'id', 'immutableSnapshot', 'operationKey', 'pdfFileId', 'publishedAt', 'reportId', 'revision', 'status', 'tenantId'] as const
+  static $columns = ['authorMembershipId', 'checksum', 'cleanedAt', 'correctionReason', 'createdAt', 'draftVersion', 'firstPublication', 'id', 'immutableSnapshot', 'logoFileId', 'operationKey', 'pdfFileId', 'publishedAt', 'reportId', 'revision', 'status', 'tenantId'] as const
   $columns = ReportVersionSchema.$columns
   @column()
   declare authorMembershipId: string
@@ -456,6 +458,8 @@ export class ReportVersionSchema extends BaseModel {
   declare id: string
   @column()
   declare immutableSnapshot: any
+  @column()
+  declare logoFileId: string | null
   @column()
   declare operationKey: string
   @column()
@@ -574,7 +578,7 @@ export class SubscriptionSchema extends BaseModel {
 }
 
 export class TenantSchema extends BaseModel {
-  static $columns = ['address', 'contactEmail', 'contactPhone', 'createdAt', 'id', 'legalName', 'name', 'status', 'timezone', 'updatedAt', 'version'] as const
+  static $columns = ['address', 'contactEmail', 'contactPhone', 'createdAt', 'id', 'legalName', 'logoFileId', 'name', 'status', 'timezone', 'updatedAt', 'version'] as const
   $columns = TenantSchema.$columns
   @column()
   declare address: string | null
@@ -588,6 +592,8 @@ export class TenantSchema extends BaseModel {
   declare id: string
   @column()
   declare legalName: string | null
+  @column()
+  declare logoFileId: string | null
   @column()
   declare name: string
   @column()
