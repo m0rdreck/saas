@@ -4,6 +4,10 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ## [Non publié]
 
+### 2027-01-02 — T20 · Invitations après restauration (US24, NEG-24.05)
+
+- La reprise locale révoque les invitations en attente sur la copie restaurée et refuse la reprise si une invitation reste active. Deux organisations fictives reproduisent une annulation postérieure à la sauvegarde.
+
 ### 2027-01-02 — T22 · Informations publiques du pilote (US21, CF-08)
 
 - L’accueil présente les limites de l’essai et le tarif indicatif depuis la configuration produit. Les rubriques de mentions et de confidentialité restent provisoires. La validation juridique et comptable reste ouverte.

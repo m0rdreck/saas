@@ -33,10 +33,19 @@ apply_erasure() {
   query "$1" "$fixture" > "$work/remaining"
   cmp "$work/kept" "$work/remaining"
 }
+# A cancelled invitation must not regain access when replaying an older dump.
+query "$source_db" "INSERT INTO invitations (id,tenant_id,email_normalized,token_hash,invited_by_membership_id,expires_at)
+  SELECT gen_random_uuid(),tenant_id,'restore-invite@example.test',encode(sha256(gen_random_uuid()::text::bytea),'hex'),id,now()+interval '1 day'
+  FROM (SELECT DISTINCT ON (tenant_id) tenant_id,id FROM memberships
+    WHERE role='owner' AND status='active' ORDER BY tenant_id,id LIMIT 2) owners" >/dev/null
+pending="SELECT count(*) FROM invitations WHERE email_normalized='restore-invite@example.test' AND status='pending'"
+[[ $(query "$source_db" "$pending") == 2 ]]
 pg pg_dump -U app -Fc "$source_db" > "$work/db.dump"
 tar -C "tmp/private/$source_db" -cf "$work/files.tar" .
 (cd "$work" && sha256sum db.dump files.tar > manifest && sha256sum --check manifest)
 apply_erasure "$source_db"
+query "$source_db" "UPDATE invitations SET status='revoked' WHERE email_normalized='restore-invite@example.test' AND status='pending'" >/dev/null
+[[ $(query "$source_db" "$pending") == 0 ]]
 pg createdb -U app "$target"
 created=1
 pg pg_restore --exit-on-error --single-transaction -U app -d "$target" < "$work/db.dump"
@@ -45,10 +54,16 @@ query "$target" "$fixture" > "$work/before"
 cmp "$work/fixtures" "$work/before"
 apply_erasure "$target"
 apply_erasure "$target"
+[[ $(query "$target" "$pending") == 2 ]]
 query "$target" "BEGIN; DELETE FROM sessions; DELETE FROM share_sessions;
+  UPDATE invitations SET status='revoked' WHERE status='pending';
   UPDATE share_links SET revoked_at=now() WHERE revoked_at IS NULL;
   UPDATE auth_tokens SET used_at=now() WHERE used_at IS NULL; COMMIT" >/dev/null
 [[ $(query "$target" "SELECT count(*) FROM share_links WHERE revoked_at IS NULL") == 0 ]]
+if [[ $(query "$target" "SELECT count(*) FROM invitations WHERE status='pending'") != 0 ]]; then
+  echo 'Restore refused: pending invitations' >&2
+  exit 1
+fi
 schema='SELECT name FROM adonis_schema ORDER BY name'
 query "$source_db" "$schema" > "$work/source"
 query "$target" "$schema" > "$work/restored"
@@ -71,4 +86,4 @@ if verify_objects &>/dev/null; then exit 1; fi
 mv "$work/sample" "$objects/$sample"
 verify_objects
 DB_DATABASE="$target" node ace restore:check
-echo "Restore OK: $(wc -l < "$work/restored") migrations, $(wc -l < "$work/objects.sha") private objects, missing and corrupt PDF rejected"
+echo "Restore OK: $(wc -l < "$work/restored") migrations, $(wc -l < "$work/objects.sha") private objects, restored invitations revoked, missing and corrupt PDF rejected"
