@@ -41,7 +41,9 @@ export default class TenancyController {
   }
   async store(ctx: HttpContext) {
     const { name } = await ctx.request.validateUsing(create)
-    return selected(ctx, await createWorkspace(ctx, name, product.plans.trial))
+    const id = await createWorkspace(ctx, name, product.plans.trial)
+    ctx.session.flash('success', 'Organisation créée.')
+    return selected(ctx, id)
   }
   async select(ctx: HttpContext) {
     return selected(ctx, ctx.membership.tenantId)
@@ -95,11 +97,13 @@ export default class TenancyController {
       true,
       'revoke'
     )
+    ctx.session.flash('success', 'Invitation révoquée.')
     return team(ctx)
   }
   async accept(ctx: HttpContext) {
     const { tenantId, token } = await ctx.request.validateUsing(accept)
     await acceptInvitation(ctx, tenantId, token, product.plans)
+    ctx.session.flash('success', 'Invitation acceptée.')
     return selected(ctx, tenantId)
   }
   async transfer(ctx: HttpContext) {
@@ -133,6 +137,7 @@ export default class TenancyController {
         .update({ role: 'technician' })
       await audit(trx, actor, ctx, 'membership.transferred', id)
     })
+    ctx.session.flash('success', 'Propriété transférée.')
     return selected(ctx, ctx.membership.tenantId)
   }
   async disable(ctx: HttpContext) {
@@ -150,6 +155,7 @@ export default class TenancyController {
       await active().where('id', id).update({ status: 'disabled', disabled_at: new Date() })
       await audit(trx, actor, ctx, 'membership.disabled', id)
     })
+    ctx.session.flash('success', 'Membre désactivé.')
     return team(ctx)
   }
 }

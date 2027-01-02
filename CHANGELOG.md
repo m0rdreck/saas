@@ -4,6 +4,14 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ## [Non publié]
 
+### 2027-01-02 — UI · upgrade ciblé (branche `feat/ui-tailwind`)
+
+- Notifications : le flash `success` était absent de la plupart des mutations (seules invitation et erreurs en posaient). Ajout d’un flash sur création/mise à jour/archivage client, création/édition/changement d’état ticket, création d’organisation, révocation/acceptation/transfert/désactivation membre, paramètres entreprise, demandes export/effacement, création/planning/état intervention, brouillon et photos de rapport. Le `<Toaster>` sonner existant les affiche ; vérifié en live.
+- Formulaires : correction à la racine des labels inline désalignés (ticket « Motif », intervention, publication, partage) via une règle CSS `:has()` qui empile tout `<label>` contenant un `.field__input`, sans toucher les cases à cocher.
+- Dashboard : état d’essai en badge et quotas (places, publications, stockage) en jauges avec alerte à ≥ 90 %.
+- Arbitrage documenté : pas de rip-and-replace vers shadcn (le CSS maison est un design system cohérent et accessible) ; « V1 boutons dark » retiré (primaire inversé, contraste correct). Backlog UI complet dans `docs/ui-ameliorations.md`.
+- Vérifications : `lint`, `typecheck`, `build` et `node ace test` (58/58) verts.
+
 ### 2027-01-02 — T18–22 · Recette locale du pilote
 
 - T18 utilise le SDK officiel Stripe 23.4.0, MIT, compatible Node 24, pour signer les essais et vérifier les notifications sur le corps brut. Les événements sont dédupliqués en base puis traités après relecture de l’abonnement. Checkout et Portal ont été testés sur transport simulé.

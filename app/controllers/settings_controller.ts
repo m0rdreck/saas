@@ -42,6 +42,10 @@ export default class SettingsController {
       true,
       'privacy'
     )
+    ctx.session.flash(
+      'success',
+      kind === 'export' ? 'Demande d’export enregistrée.' : 'Demande d’effacement enregistrée.'
+    )
     return ctx.response.redirect('/app/' + ctx.membership.tenantId + '/settings')
   }
   async update(ctx: HttpContext) {
@@ -54,6 +58,7 @@ export default class SettingsController {
       if (!Number(changed)) fail(409, 'Paramètres modifiés. Rechargez la page.')
       await audit(trx, actor, ctx, 'tenant.updated', actor.tenantId)
     })
+    ctx.session.flash('success', 'Entreprise enregistrée.')
     return ctx.response.redirect('/app/' + ctx.membership.tenantId + '/settings')
   }
 }

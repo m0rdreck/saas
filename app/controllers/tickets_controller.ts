@@ -122,6 +122,7 @@ export default class TicketsController {
       await record(trx, actor, ctx, ticketId, 'created')
       return ticketId
     })
+    ctx.session.flash('success', 'Ticket créé.')
     return redirect(ctx, id)
   }
   async update(ctx: HttpContext) {
@@ -170,6 +171,10 @@ export default class TicketsController {
         'status' in fields ? fields.reason : undefined
       )
     })
+    ctx.session.flash(
+      'success',
+      'status' in fields ? 'État du ticket mis à jour.' : 'Ticket mis à jour.'
+    )
     return redirect(ctx, id)
   }
 }

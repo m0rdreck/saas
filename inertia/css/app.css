@@ -995,9 +995,91 @@ input {
   object-fit: contain;
   margin-bottom: 8px;
 }
+
+/* --- badge + quota meters (dashboard) --- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 27px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ink) 6%, var(--card));
+  border: 1px solid var(--line-2);
+  font-size: 13px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+.badge--warn {
+  color: #c0392b;
+  background: color-mix(in oklab, #c0392b 9%, var(--card));
+  border-color: color-mix(in oklab, #c0392b 26%, var(--line-2));
+}
+:root[data-theme='dark'] .badge--warn {
+  color: #e0685c;
+}
+.quota__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.meters {
+  display: grid;
+  gap: 15px;
+  max-width: 540px;
+}
+.meter {
+  display: grid;
+  gap: 6px;
+}
+.meter__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 13.5px;
+}
+.meter__label {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.meter__value {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.meter__track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.meter__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ink);
+  transition: width 0.35s cubic-bezier(0.2, 0, 0, 1);
+}
+.meter__fill--warn {
+  background: #c0392b;
+}
+:root[data-theme='dark'] .meter__fill--warn {
+  background: #e0685c;
+}
 .app-main textarea.field__input {
   min-height: 96px;
   resize: vertical;
+}
+/* Any label that wraps a field input stacks its caption above the control,
+   matching the `.field` convention — fixes forms that omit the class.
+   Checkbox labels hold a bare <input> (no .field__input) and stay inline. */
+.app-main label:has(> .field__input) {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
 }
 .network-status {
   position: sticky;

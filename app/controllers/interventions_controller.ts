@@ -56,6 +56,7 @@ export default class InterventionsController {
       })
       await record(trx, ctx, actor, id, 'created')
     })
+    ctx.session.flash('success', 'Intervention créée.')
     return redirect(ctx, id)
   }
   async show({ params, membership: actor, inertia }: HttpContext) {
@@ -216,6 +217,7 @@ export default class InterventionsController {
         'error',
         'Créneau enregistré. Une autre intervention chevauche cet horaire.'
       )
+    else ctx.session.flash('success', 'Intervention enregistrée.')
     return redirect(ctx, id)
   }
   async status(ctx: HttpContext) {
@@ -241,6 +243,13 @@ export default class InterventionsController {
         .update({ ...fields, version: version + 1, updated_at: new Date() })
       await record(trx, ctx, actor, id, status, reason)
     })
+    const labels: Record<string, string> = {
+      in_progress: 'Intervention démarrée.',
+      completed: 'Intervention terminée.',
+      planned: 'Intervention rouverte.',
+      cancelled: 'Intervention annulée.',
+    }
+    ctx.session.flash('success', labels[status] ?? 'Intervention mise à jour.')
     return redirect(ctx, id)
   }
 }

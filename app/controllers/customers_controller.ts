@@ -67,6 +67,7 @@ export default class CustomersController {
       })
       await audit(trx, actor, ctx, 'customer.created', id)
     })
+    ctx.session.flash('success', 'Client créé.')
     return ctx.response.redirect('/app/' + ctx.membership.tenantId + '/customers/' + id)
   }
   async update(ctx: HttpContext) {
@@ -108,6 +109,12 @@ export default class CustomersController {
         .update({ ...fields, version: version + 1, updated_at: new Date() })
       await audit(trx, actor, ctx, 'customer.' + action, id)
     })
+    const messages = {
+      updated: 'Client mis à jour.',
+      archived: 'Client archivé.',
+      restored: 'Client restauré.',
+    }
+    ctx.session.flash('success', messages[action])
     return ctx.response.redirect('/app/' + ctx.membership.tenantId + '/customers/' + id)
   }
 }

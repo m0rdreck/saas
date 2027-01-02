@@ -37,6 +37,7 @@ export default class ReportsController {
       }
       await save(trx, actor, ctx, reportId, version, 'saved', data)
     })
+    ctx.session.flash('success', 'Brouillon enregistré.')
     return redirect(ctx)
   }
   async upload(ctx: HttpContext) {
@@ -82,6 +83,7 @@ export default class ReportsController {
       await discard(pending.tenantId, pending.id)
       throw error
     }
+    ctx.session.flash('success', 'Photo ajoutée.')
     return redirect(ctx)
   }
   async photo(ctx: HttpContext) {
@@ -128,6 +130,7 @@ export default class ReportsController {
       return photo.file_id as string
     })
     await discard(ctx.membership.tenantId, fileId)
+    ctx.session.flash('success', 'Photo retirée.')
     return redirect(ctx)
   }
 }

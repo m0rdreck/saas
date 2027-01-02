@@ -2,6 +2,34 @@ import Page from '~/components/page'
 import AppLayout from '~/layouts/app'
 import { Link, Form } from '@adonisjs/inertia/react'
 
+function Meter({
+  label,
+  used,
+  max,
+  text,
+}: {
+  label: string
+  used: number
+  max: number
+  text?: string
+}) {
+  const pct = max > 0 ? Math.min(100, Math.round((used / max) * 100)) : 0
+  return (
+    <div className="meter">
+      <div className="meter__top">
+        <span className="meter__label">{label}</span>
+        <span className="meter__value">{text ?? `${used} / ${max}`}</span>
+      </div>
+      <div className="meter__track">
+        <div
+          className={'meter__fill' + (pct >= 90 ? ' meter__fill--warn' : '')}
+          style={{ width: pct + '%' }}
+        />
+      </div>
+    </div>
+  )
+}
+
 export default function Workspace({
   tenant,
   role,
@@ -103,39 +131,54 @@ export default function Workspace({
         </nav>
       )}
       {allowances && (
-        <section>
-          <h2>
-            {allowances.state === 'trial' && allowances.trialEnd
-              ? 'Essai jusqu’au ' +
-                new Date(allowances.trialEnd).toLocaleDateString('fr-FR', {
-                  timeZone: 'Europe/Paris',
-                })
-              : allowances.state === 'read_only'
-                ? 'Lecture seule'
-                : allowances.state === 'grace'
-                  ? 'Paiement à régulariser'
-                  : 'Abonnement actif'}
-          </h2>
-          {allowances.sandbox && (
-            <div className="planning-links">
-              <Form route="billing.checkout" routeParams={{ tenantId: tenant.id }}>
-                <button className="btn btn--primary">Souscrire en mode test</button>
-              </Form>
-              <Form route="billing.portal" routeParams={{ tenantId: tenant.id }}>
-                <button className="btn btn--secondary">Portail de test</button>
-              </Form>
-            </div>
-          )}
-          <p>
-            Places utilisées ou réservées · {allowances.seats} / {allowances.maxSeats}
-          </p>
-          <p>
-            Premières publications · {allowances.publications} / {allowances.maxPublications}
-          </p>
-          <p>
-            Stockage · {(allowances.bytes / 1048576).toFixed(2)} / {allowances.maxBytes / 1048576}{' '}
-            Mo
-          </p>
+        <section className="section">
+          <div className="quota__head">
+            <span className={'badge' + (allowances.state === 'read_only' ? ' badge--warn' : '')}>
+              {allowances.state === 'trial' && allowances.trialEnd
+                ? 'Essai jusqu’au ' +
+                  new Date(allowances.trialEnd).toLocaleDateString('fr-FR', {
+                    timeZone: 'Europe/Paris',
+                  })
+                : allowances.state === 'read_only'
+                  ? 'Lecture seule'
+                  : allowances.state === 'grace'
+                    ? 'Paiement à régulariser'
+                    : 'Abonnement actif'}
+            </span>
+            {allowances.sandbox && (
+              <>
+                <Form route="billing.checkout" routeParams={{ tenantId: tenant.id }}>
+                  <button className="btn btn--primary btn--sm">Souscrire en mode test</button>
+                </Form>
+                <Form route="billing.portal" routeParams={{ tenantId: tenant.id }}>
+                  <button className="btn btn--secondary btn--sm">Portail de test</button>
+                </Form>
+              </>
+            )}
+          </div>
+          <div className="meters">
+            <Meter
+              label="Places utilisées ou réservées"
+              used={allowances.seats}
+              max={allowances.maxSeats}
+            />
+            <Meter
+              label="Premières publications"
+              used={allowances.publications}
+              max={allowances.maxPublications}
+            />
+            <Meter
+              label="Stockage"
+              used={allowances.bytes}
+              max={allowances.maxBytes}
+              text={
+                (allowances.bytes / 1048576).toFixed(2) +
+                ' / ' +
+                allowances.maxBytes / 1048576 +
+                ' Mo'
+              }
+            />
+          </div>
         </section>
       )}
     </Page>
