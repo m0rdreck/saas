@@ -25,6 +25,14 @@ Sur un disque sous 10 % libres, le test vérifie que la commande de supervision 
 
 L’image utilise la base Node 24 verrouillée par empreinte. Actualiser cette empreinte après revue des mises à jour de sécurité et rejouer les contrôles. Injecter les variables à l’exécution uniquement. Utiliser la même image pour le serveur (commande par défaut) et le worker (`node ace queue:work`) dans deux services distincts. Les migrations restent une opération séparée. Conserver l’image précédente et vérifier sa compatibilité avec le schéma avant toute bascule.
 
+## Stockage privé · SVC-03
+
+Après construction de l’image, lancer `bash ops/test-s3.sh sav-pilot:local`. Le script utilise OpenSSL, Docker et une image SeaweedFS de test verrouillée par empreinte. Il crée un certificat éphémère, deux buckets et des comptes fictifs sur un réseau interne sans port publié. La sonde charge le pilote Drive de l’application et vérifie le transfert HTTPS d’un JPEG, sa taille, son type et son empreinte. Elle vérifie aussi le refus de la lecture anonyme, des mutations par un lecteur et des accès du compte applicatif au bucket de sauvegarde. La copie restaurée doit conserver son empreinte et rester privée. La suppression des deux objets est contrôlée par HEAD.
+
+La migration 0018 vérifie les lignes existantes sans les modifier. Chaque clé doit correspondre aux UUID de l’organisation et du fichier séparés par une barre oblique, sans suffixe pour un JPEG, avec le suffixe `.pdf` pour un PDF. En cas d’incohérence, suspendre la migration et rapprocher les métadonnées des objets privés avant toute correction. Le retour arrière retire seulement la contrainte.
+
+Cette simulation locale ne prouve ni l’isolation des comptes du fournisseur ni la durabilité d’une sauvegarde distante. Refaire la recette en staging avec des données fictives, vérifier la région, les politiques des buckets, le refus des accès publics et les alertes sur erreur. Ne jamais utiliser les identifiants fictifs de cette sonde hors de son réseau temporaire.
+
 ## Recette locale du 2 janvier 2027
 
 Révision `381eaa8`, Node 24, PostgreSQL 17 et stockage local. Les essais utilisent exclusivement des données fictives. Les commandes de reproduction figurent dans le [README](../../README.md).

@@ -4,6 +4,11 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ## [Non publié]
 
+### 2027-01-02 — T10 · Stockage privé (US13, SVC-03)
+
+- PostgreSQL refuse les clés incompatibles avec l’organisation, le fichier ou son type MIME. La migration 0018 ne réécrit aucune donnée.
+- Une recette S3 locale sur HTTPS vérifie le pilote Drive, les permissions par compte, la restauration d’un JPEG privé et la suppression des objets témoins.
+
 ### 2027-01-02 — T20 · Image Docker et panne PostgreSQL (US23, NEG-23.04)
 
 - Image Node 24 en plusieurs étapes, sans compte privilégié à l’exécution. La recette Docker isolée contrôle les migrations, le serveur, le worker, Sharp, les ressources compilées et la supervision.

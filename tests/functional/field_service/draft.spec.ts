@@ -96,6 +96,24 @@ test('US13 : droits, version, photos concurrentes, ordre, limite et restitution 
   const file = await db.from('files').where({ tenant_id: tenantId, state: 'ready' }).firstOrFail()
   assert.equal(Number(account.used), Number(file.bytes))
   assert.notInclude(file.storage_key, 'photo.png')
+  // SVC-03.03: even an inconsistent database write must not redirect a read or a deletion.
+  const second = await owner.browser.visit('/app/tenants', { name: 'Autre atelier' })
+  const otherTenant = second.location!.split('/')[2]
+  assert.notEqual(otherTenant, tenantId)
+  const stored = () => db.from('files').where({ tenant_id: tenantId, id: file.id })
+  for (const change of [
+    { storage_key: otherTenant + '/' + file.id },
+    { storage_key: tenantId + '/' + randomUUID() },
+    { storage_key: tenantId + '/../' + otherTenant + '/' + file.id },
+    { mime_type: 'application/pdf' },
+    { mime_type: 'text/html' },
+  ]) {
+    await assert.rejects(async () => {
+      await stored().update(change)
+    }, /files_private_key/)
+  }
+  const unchanged = await stored().firstOrFail()
+  assert.equal(unchanged.storage_key, file.storage_key)
   for (let version = 2; version <= 10; version++) {
     const add = await upload(b, version)
     assert.equal(add.status, 302)
