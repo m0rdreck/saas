@@ -1,5 +1,5 @@
 import saas from '#config/saas'
-import product from '#config/product'
+import product, { publicInfo } from '#config/product'
 import { registerProductRoutes } from './routes/product.js'
 import { registerCoreRoutes } from './routes/core.js'
 import { middleware } from '#start/kernel'
@@ -14,6 +14,7 @@ router
     headline: product.headline,
     description: product.description,
     days: product.plans.trial.durationDays,
+    publicInfo,
   })
   .as('home')
 

@@ -22,3 +22,4 @@ export default {
     },
   },
 } as const
+export const publicInfo = []

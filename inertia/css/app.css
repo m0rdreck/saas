@@ -923,6 +923,7 @@ input {
   border: 0;
   padding: 0;
 }
+.home summary,
 .app-main summary {
   cursor: pointer;
   padding-block: 12px;

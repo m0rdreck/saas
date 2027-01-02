@@ -7,11 +7,13 @@ export default function Home({
   headline,
   description,
   days,
+  publicInfo,
 }: {
   brand: string
   headline: string
   description: string
   days: number
+  publicInfo: { title: string; paragraphs: string[] }[]
 }) {
   const { user } = usePage().props
   return (
@@ -63,6 +65,16 @@ export default function Home({
             </Link>
           )}
         </div>
+        {publicInfo.map(({ title, paragraphs }) => (
+          <details key={title}>
+            <summary>{title}</summary>
+            {paragraphs.map((text) => (
+              <p key={text} className="pc-para">
+                {text}
+              </p>
+            ))}
+          </details>
+        ))}
       </article>
     </main>
   )

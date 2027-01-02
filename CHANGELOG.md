@@ -4,6 +4,10 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ## [Non publié]
 
+### 2027-01-02 — T22 · Informations publiques du pilote (US21, CF-08)
+
+- L’accueil présente les limites de l’essai et le tarif indicatif depuis la configuration produit. Les rubriques de mentions et de confidentialité restent provisoires. La validation juridique et comptable reste ouverte.
+
 ### 2027-01-02 — T14 · Accès au rapport partagé (NEG-16, NEG-21)
 
 - Les pages de lecture et le téléchargement refusent les paramètres de requête avec une réponse 404 sans PDF. Le lien remis au client porte toujours le secret après le signe #.

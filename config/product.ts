@@ -53,3 +53,34 @@ export const productConfig = {
 
 export type ProductConfig = typeof productConfig
 export default productConfig
+
+const { trial, starter } = productConfig.plans
+const price = new Intl.NumberFormat('fr-FR', {
+  style: 'currency',
+  currency: starter.currency,
+}).format(starter.priceCents / 100)
+
+export const publicInfo = [
+  {
+    title: 'Tarifs',
+    paragraphs: [
+      `Pilote privé gratuit. L’essai de ${trial.durationDays} jours inclut ${trial.limits.activeMembers} membres actifs, ${trial.limits.firstPublications} premières publications de rapports au total et ${trial.limits.storageBytes / MB} Mo de stockage.`,
+      `Offre envisagée à ${price} HT par mois pour ${starter.limits.activeMembers} membres actifs, ${starter.limits.firstPublicationsPerMonth} premières publications par mois civil et ${starter.limits.storageBytes / GB} Go de stockage. Aucune souscription payante pendant le pilote.`,
+    ],
+  },
+  {
+    title: 'Mentions légales',
+    paragraphs: [
+      'Version de test réservée aux participants du pilote. Les coordonnées de l’éditeur, du responsable de publication et de l’hébergeur restent à confirmer avant ouverture au public.',
+      'Les rapports décrivent les interventions réalisées. Ils ne constituent ni une attestation réglementaire ni une signature à valeur probante.',
+    ],
+  },
+  {
+    title: 'Confidentialité',
+    paragraphs: [
+      'Utilisez uniquement des données fictives, y compris pour les comptes, les contacts et les photos. Ne saisissez aucune information sensible.',
+      'Les cookies servent à sécuriser la session et les formulaires. Toute personne disposant d’un lien de partage valide peut lire le rapport associé. Révoquez le lien en cas d’erreur.',
+      'Pour un export ou un effacement, contactez l’organisateur du pilote. La politique définitive précisera le responsable du traitement, les bases légales, les prestataires, les durées de conservation et les modalités d’exercice des droits.',
+    ],
+  },
+]
