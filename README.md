@@ -28,6 +28,14 @@ bash ops/test-local.sh starter
 npm run build
 ```
 
+Pour la recette multi-navigateur, installer les moteurs et leurs bibliothèques système sur une plateforme prise en charge par Playwright, puis exécuter les suites séparément.
+
+```sh
+npx playwright install firefox webkit
+bash ops/test-local.sh firefox
+bash ops/test-local.sh webkit
+```
+
 Chaque exécution du script crée exclusivement sa propre base PostgreSQL puis la retire. La restauration utilise une deuxième base et les objets privés fictifs créés par la suite complète. L’essai de charge utilise 100 organisations, 2 000 clients et 10 sessions. Le code du starter est copié dans un répertoire neuf et testé après une installation indépendante.
 
 ## Réutilisation

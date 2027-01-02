@@ -6,6 +6,8 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ### 2027-01-02 — T22 · Contrôle de l’interface
 
+- Sous Firefox, le lien ouvert dans l’onglet de vérification pouvait réafficher le jeton dans la barre d’adresse. Le formulaire le récupère avant la mise à jour de l’historique par Inertia.
+- Chaque notification reçoit son propre identifiant pour éviter que la fermeture différée du message précédent masque le suivant.
 - La notification distingue le premier démarrage et la réouverture selon l’état verrouillé en transaction. Les tests vérifient les messages de démarrage, de clôture et de réouverture.
 - À 360 px, le bouton de transfert de propriété accepte une adresse longue sur plusieurs lignes. Les tests contrôlent la largeur du tableau de bord et du formulaire de transfert ouvert.
 - Les badges secondaires utilisent une couleur plus contrastée. L’alerte de quota se déclenche à 90 % sans arrondi préalable.

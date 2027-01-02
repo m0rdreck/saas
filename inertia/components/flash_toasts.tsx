@@ -7,12 +7,13 @@ export default function FlashToasts() {
   const { flash } = usePage()
 
   useEffect(() => {
-    return router.on('start', () => toast.dismiss('flash'))
-  }, [])
-
-  useEffect(() => {
-    if (flash.error) toast.error(flash.error, { id: 'flash' })
-    if (flash.success) toast.success(flash.success, { id: 'flash' })
+    if (!flash.error && !flash.success) return
+    const id = flash.error ? toast.error(flash.error) : toast.success(flash.success)
+    const unsubscribe = router.on('start', () => toast.dismiss(id))
+    return () => {
+      unsubscribe()
+      toast.dismiss(id)
+    }
   }, [flash])
 
   return (

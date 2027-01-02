@@ -18,12 +18,19 @@ export function useLinkToken() {
   useEffect(() => {
     initialToken = ''
     // Following an email link in the waiting tab changes only the fragment.
+    const path = window.location.pathname
     function readLink() {
+      if (window.location.pathname !== path) return
       const fragment = takeFragment()
       if (fragment) setToken(fragment)
     }
+    // Inertia snapshots the fragment on popstate, before hashchange fires.
+    window.addEventListener('popstate', readLink, true)
     window.addEventListener('hashchange', readLink)
-    return () => window.removeEventListener('hashchange', readLink)
+    return () => {
+      window.removeEventListener('popstate', readLink, true)
+      window.removeEventListener('hashchange', readLink)
+    }
   }, [])
   return token
 }
