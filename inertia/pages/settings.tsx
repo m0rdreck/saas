@@ -23,7 +23,7 @@ export default function Settings({ tenant, pending }: { tenant: Tenant; pending:
     >
       <Form route="settings.update" routeParams={routeParams} key={tenant.version}>
         {({ errors, processing }) => (
-          <div className="auth__form">
+          <div className="auth__form panel">
             <input type="hidden" name="version" value={tenant.version} />
             {(Object.keys(labels) as (keyof typeof labels)[]).map((name) => (
               <label className="field" key={name}>
@@ -44,28 +44,32 @@ export default function Settings({ tenant, pending }: { tenant: Tenant; pending:
           </div>
         )}
       </Form>
-      <section>
-        <h2>Données de l’organisation</h2>
-        <p>
-          Le support vérifie votre identité avant de remettre une copie privée ou de traiter un
-          effacement.
-        </p>
-        {pending.includes('export') ? (
-          <p role="status">Demande d’export enregistrée.</p>
-        ) : (
-          <Form route="settings.request_export" routeParams={routeParams}>
-            <button className="btn btn--secondary">Demander un export</button>
-          </Form>
-        )}
+      <section className="danger-zone">
+        <div>
+          <h2 className="section__title">Données de l’organisation</h2>
+          <p className="section__description">
+            Le support vérifie votre identité avant de remettre une copie privée ou de traiter un
+            effacement.
+          </p>
+        </div>
+        <div className="danger-zone__row">
+          {pending.includes('export') ? (
+            <span className="badge badge--sm">Demande d’export enregistrée</span>
+          ) : (
+            <Form route="settings.request_export" routeParams={routeParams}>
+              <button className="btn btn--secondary">Demander un export</button>
+            </Form>
+          )}
+        </div>
         {pending.includes('erasure') ? (
-          <p role="status">Demande d’effacement enregistrée.</p>
+          <span className="badge badge--sm badge--warn">Demande d’effacement enregistrée</span>
         ) : (
           <Form route="settings.request_erasure" routeParams={routeParams}>
-            <label>
+            <label style={{ display: 'block', marginBottom: 10 }}>
               <input name="confirmed" type="checkbox" value="yes" required /> Je souhaite demander
               l’effacement des données de cette organisation.
             </label>
-            <button className="btn btn--secondary">Demander l’effacement</button>
+            <button className="btn btn--danger">Demander l’effacement</button>
           </Form>
         )}
       </section>

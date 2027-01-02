@@ -145,6 +145,13 @@ input {
 .btn--block {
   width: 100%;
 }
+.btn--danger {
+  background: #c0392b;
+  color: #fff;
+}
+.btn--danger:hover {
+  opacity: 0.9;
+}
 .btn--sm {
   height: 34px;
   padding: 0 12px;
@@ -1017,6 +1024,81 @@ input {
 }
 :root[data-theme='dark'] .badge--warn {
   color: #e0685c;
+}
+.badge--ok {
+  color: var(--ok);
+  background: color-mix(in oklab, var(--ok) 11%, var(--card));
+  border-color: color-mix(in oklab, var(--ok) 30%, var(--line-2));
+}
+.badge--muted {
+  color: var(--muted);
+}
+.badge--sm {
+  height: 22px;
+  padding: 0 9px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* --- roster: list of member / invitation rows --- */
+.roster {
+  display: grid;
+  gap: 10px;
+}
+.roster__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+}
+.roster__main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.roster__email {
+  font-weight: 560;
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+.roster__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.roster__actions {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* --- danger zone (privacy / destructive actions) --- */
+.danger-zone {
+  margin-top: 24px;
+  padding: 22px 24px;
+  border: 1px solid color-mix(in oklab, #c0392b 26%, var(--line-2));
+  background: color-mix(in oklab, #c0392b 4%, var(--card));
+  border-radius: var(--r-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+:root[data-theme='dark'] .danger-zone {
+  border-color: color-mix(in oklab, #e0685c 30%, var(--line-2));
+}
+.danger-zone__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 .quota__head {
   display: flex;

@@ -40,23 +40,43 @@ export default function Customers({ tenantId, items, page, limit, total, q, arch
           </select>
           <button className="btn btn--secondary">Rechercher</button>
         </form>
-        <p>{total} résultat(s)</p>
-        {items.map((item) => (
-          <Link key={item.id} route="customers.show" routeParams={{ tenantId, id: item.id }}>
-            {[item.name, item.city, item.email, item.phone].filter(Boolean).join(' · ')}
-          </Link>
-        ))}
-        <form method="get">
+        <p className="section__description">{total} résultat(s)</p>
+        {items.length === 0 ? (
+          <p className="section__description">
+            {q || archived === '1'
+              ? 'Aucun client ne correspond à cette recherche.'
+              : 'Aucun client pour le moment. Créez-en un ci-dessous.'}
+          </p>
+        ) : (
+          <div className="roster">
+            {items.map((item) => (
+              <Link
+                key={item.id}
+                className="roster__row"
+                route="customers.show"
+                routeParams={{ tenantId, id: item.id }}
+              >
+                <div className="roster__main">
+                  <span className="roster__email">{item.name}</span>
+                  <span className="section__description">
+                    {[item.city, item.email, item.phone].filter(Boolean).join(' · ') || '—'}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+        <form method="get" className="planning-links">
           <input type="hidden" name="q" value={q} />
           <input type="hidden" name="archived" value={archived} />
           <input type="hidden" name="limit" value={limit} />
           {page > 1 && (
-            <button name="page" value={page - 1}>
+            <button className="btn btn--secondary btn--sm" name="page" value={page - 1}>
               Précédent
             </button>
           )}
           {page * limit < total && page < 10000 && (
-            <button name="page" value={page + 1}>
+            <button className="btn btn--secondary btn--sm" name="page" value={page + 1}>
               Suivant
             </button>
           )}

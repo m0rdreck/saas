@@ -49,23 +49,45 @@ export default function Tickets({ tenantId, items, total, filters }: Props) {
           <input name="date" type="date" defaultValue={filters.date} className="field__input" />
         </label>
         <button className="btn btn--secondary">Filtrer</button>
-        <p>{total} résultat(s)</p>
-        {items.map((t) => (
-          <Link key={t.id} route="tickets.show" routeParams={{ tenantId, id: t.id }}>
-            T-{t.reference} · {t.subject} · {states[t.status]}
-            {t.priority === 'high' ? ' · Prioritaire' : ''}
-          </Link>
-        ))}
-        {filters.page > 1 && (
-          <button name="page" value={filters.page - 1}>
-            Précédent
-          </button>
+        <p className="section__description">{total} résultat(s)</p>
+        {items.length === 0 ? (
+          <p className="section__description">Aucun ticket ne correspond à ces filtres.</p>
+        ) : (
+          <div className="roster">
+            {items.map((t) => (
+              <Link
+                key={t.id}
+                className="roster__row"
+                route="tickets.show"
+                routeParams={{ tenantId, id: t.id }}
+              >
+                <div className="roster__main">
+                  <span className="roster__email">
+                    T-{t.reference} · {t.subject}
+                  </span>
+                  <div className="roster__meta">
+                    <span className="badge badge--sm">{states[t.status]}</span>
+                    {t.priority === 'high' && (
+                      <span className="badge badge--sm badge--warn">Prioritaire</span>
+                    )}
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
         )}
-        {filters.page * 25 < total && (
-          <button name="page" value={filters.page + 1}>
-            Suivant
-          </button>
-        )}
+        <div className="planning-links">
+          {filters.page > 1 && (
+            <button className="btn btn--secondary btn--sm" name="page" value={filters.page - 1}>
+              Précédent
+            </button>
+          )}
+          {filters.page * 25 < total && (
+            <button className="btn btn--secondary btn--sm" name="page" value={filters.page + 1}>
+              Suivant
+            </button>
+          )}
+        </div>
       </form>
     </Page>
   )
