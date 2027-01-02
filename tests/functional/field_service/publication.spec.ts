@@ -141,6 +141,9 @@ test('US14/15 : worker PostgreSQL, publication unique, données figées, échec 
   assert.lengthOf(pdf.toString('latin1').match(/\/Type \/Page\b/g) ?? [], 1)
   await generate(event)
   const reader = new Browser()
+  const queryLink = await reader.visit('/share?token=' + randomUUID())
+  assert.equal(queryLink.status, 404)
+  assert.include(queryLink.headers.get('cache-control'), 'no-store')
   const landing = await reader.visit('/share')
   assert.equal(landing.status, 200)
   const csrf = landing.body.match(/name='_csrf' value='([^']+)'/)?.[1]
@@ -177,13 +180,45 @@ test('US14/15 : worker PostgreSQL, publication unique, données figées, échec 
     return link.id
   }
   const linkId = await share(true)
+  for (const route of ['/share/pdf', '/share/report']) {
+    const tampered = await reader.visit(route + '?versionId=' + randomUUID())
+    assert.equal(tampered.status, 404)
+    assert.notInclude(tampered.body, '%PDF-')
+    assert.notInclude(tampered.body, 'Client initial')
+    assert.include(tampered.headers.get('cache-control'), 'no-store')
+    assert.equal(tampered.headers.get('referrer-policy'), 'no-referrer')
+  }
+  const subscription = db.from('subscriptions').where(scope)
+  const { trial_end: trialEnd } = await subscription.clone().firstOrFail()
+  await subscription.clone().update({ trial_end: new Date() })
+  const readable = await reader.visit('/share/pdf')
+  assert.equal(readable.status, 200)
+  const blockedLink = await b.visit(url + '/shares', { versionId: id })
+  assert.equal(blockedLink.status, 403)
+  const blockedEmail = await b.visit(url + '/deliveries', {
+    operationId: randomUUID(),
+    email: 'reader@example.test',
+    confirmed: true,
+    versionId: id,
+  })
+  assert.equal(blockedEmail.status, 403)
+  const links = await db.from('share_links').where(scope)
+  assert.lengthOf(links, 1)
+  const deliveries = await db.from('report_deliveries').where(scope)
+  assert.lengthOf(deliveries, 0)
   for (let n = 0; n < 2; n++) {
     const revoke = await b.visit(root + '/shares/' + linkId, {}, true, {}, 'DELETE')
     assert.equal(revoke.status, 204)
   }
   const afterRevoke = await reader.visit('/share/pdf')
   assert.equal(afterRevoke.status, 404)
+  await subscription.clone().update({ trial_end: trialEnd })
   const stale = await share()
+  await subscription.clone().update({ trial_end: new Date(0) })
+  const accessEnded = await reader.visit('/share/pdf')
+  assert.equal(accessEnded.status, 404)
+  assert.equal(accessEnded.body, afterRevoke.body)
+  await subscription.clone().update({ trial_end: trialEnd })
   await db
     .from('share_sessions')
     .where({ ...scope, share_link_id: stale })

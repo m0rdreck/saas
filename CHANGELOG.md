@@ -4,6 +4,12 @@ Format inspiré de Keep a Changelog. Dates en UTC.
 
 ## [Non publié]
 
+### 2027-01-02 — T14 · Accès au rapport partagé (NEG-16, NEG-21)
+
+- Les pages de lecture et le téléchargement refusent les paramètres de requête avec une réponse 404 sans PDF. Le lien remis au client porte toujours le secret après le signe #.
+- Quand un client ouvre un autre lien dans le même onglet, la page remplace le jeton et retire le fragment de la barre d’adresse. Un lien incomplet efface le jeton précédent et masque le bouton de consultation.
+- La recette vérifie qu’un lien valide reste consultable durant la lecture seule, que sa révocation est immédiate et que les nouveaux partages et envois sont refusés. À l’expiration de la fenêtre de lecture, la session de consultation ne donne plus accès au PDF.
+
 ### 2027-01-02 — T16 · Installation mobile et galerie (US20, NEG-20.05)
 
 - La page Mes organisations explique comment ajouter l’application à l’écran d’accueil sur iPhone, iPad et Android. Les consignes restent facultatives et rappellent que l’enregistrement nécessite une connexion.

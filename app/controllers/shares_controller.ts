@@ -8,13 +8,23 @@ import { memberTransaction } from '../core/tenancy/team.js'
 import { audit, fail, resourceId } from '../core/tenancy/access.js'
 import { readPrivate } from '../core/files/private.js'
 import { accessibleReport } from '../modules/field_service/reports/publication.js'
-import { issue, digest, resolveShare, secret } from '../modules/field_service/reports/share.js'
+import {
+  issue,
+  digest,
+  resolveShare,
+  secret,
+  unavailable,
+} from '../modules/field_service/reports/share.js'
 
 const cookie = 'report_reader'
 function protect({ response }: HttpContext) {
   response.header('Cache-Control', 'private, no-store')
   response.header('X-Robots-Tag', 'noindex, nofollow')
   response.header('Referrer-Policy', 'no-referrer')
+}
+function protectReader(ctx: HttpContext) {
+  protect(ctx)
+  if (Object.keys(ctx.request.qs()).length) unavailable()
 }
 export default class SharesController {
   async store(ctx: HttpContext) {
@@ -84,7 +94,7 @@ export default class SharesController {
     return ctx.response.status(202).send({ deliveryId })
   }
   async landing(ctx: HttpContext) {
-    protect(ctx)
+    protectReader(ctx)
     return ctx.view.render('share', { authorized: false })
   }
   async exchange(ctx: HttpContext) {
@@ -107,12 +117,12 @@ export default class SharesController {
     return ctx.response.redirect('/share/report')
   }
   async report(ctx: HttpContext) {
-    protect(ctx)
+    protectReader(ctx)
     await resolveShare(ctx.request.cookie(cookie), true)
     return ctx.view.render('share', { authorized: true })
   }
   async pdf(ctx: HttpContext) {
-    protect(ctx)
+    protectReader(ctx)
     const link = await resolveShare(ctx.request.cookie(cookie), true)
     const bytes = await readPrivate(link.tenantId, link.fileId)
     ctx.response.header('Content-Type', 'application/pdf')

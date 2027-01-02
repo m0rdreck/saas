@@ -9,7 +9,7 @@
     body{background:#f4f6fb;color:#142941;font:1rem/1.6 system-ui;margin:0}
     main{max-width:28rem;margin:12vh auto;padding:2rem;background:white;border-radius:1rem}
     h1{font-size:1.55rem;line-height:1.25}
-    a,button{display:inline-block;background:#174d62;color:white;border:0;border-radius:.5rem;padding:.8rem 1rem;font:inherit;cursor:pointer}
+    a,button:not([hidden]){display:inline-block;background:#174d62;color:white;border:0;border-radius:.5rem;padding:.8rem 1rem;font:inherit;cursor:pointer}
   </style>
 </head>
 <body><main>
@@ -22,16 +22,23 @@
       {{ csrfField() }}
       <input type="hidden" name="token">
       <p id="message">Ce lien est incomplet. Ouvrez le lien reçu dans son intégralité.</p>
-      <button hidden type="submit">Consulter le rapport</button>
+      <button hidden disabled type="submit">Consulter le rapport</button>
     </form>
     <script nonce="{{ cspNonce }}">
-      const token = location.hash.slice(1)
-      history.replaceState(null, '', '/share')
-      if (token) {
-        document.querySelector('[name=token]').value = token
-        document.querySelector('button').hidden = false
-        document.querySelector('#message').textContent = 'Ce lien privé vous donne accès à un seul rapport.'
+      const message = document.querySelector('#message')
+      const incomplete = message.textContent
+      function readLink() {
+        const token = location.hash.slice(1)
+        history.replaceState(null, '', '/share')
+        const valid = /^[a-f0-9-]{36}\.[\w-]{43}$/.test(token)
+        document.querySelector('[name=token]').value = valid ? token : ''
+        const button = document.querySelector('button')
+        button.hidden = !valid
+        button.disabled = !valid
+        message.textContent = valid ? 'Ce lien privé vous donne accès à un seul rapport.' : incomplete
       }
+      window.addEventListener('hashchange', readLink)
+      readLink()
     </script>
   @endif
 </main></body>
